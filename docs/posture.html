@@ -17,7 +17,7 @@ input,select{font:inherit;color:var(--text);background:#0e1928;border:1px solid 
 #camera{width:100%;border-radius:12px;display:none;background:#05090e;max-height:440px;object-fit:contain}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:10px;background:#0e1928;border:1px solid var(--line);border-radius:12px}.metric b{display:block;font-size:19px;color:var(--cyan);direction:ltr;text-align:right}.metric span{font-size:12px;color:var(--muted)}
 canvas{width:100%;background:#08111d;border-radius:12px;display:block}.visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.visual-card{border:1px solid var(--line);border-radius:12px;padding:10px;background:#0e1928;min-width:0}.visual-card h3{font-size:13px;margin:0 0 8px}.report-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.report-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0e1928}.report-stat span{display:block;font-size:11px;color:var(--muted)}.report-stat strong{font-size:20px;color:var(--cyan)}.finding{padding:10px 12px;margin:8px 0;border-right:3px solid var(--orange);background:#0e1928;border-radius:8px;font-size:13px}.finding.neutral{border-color:var(--cyan)}.section-subtitle{font-size:13px;color:var(--muted);margin:14px 0 8px}
-.simple-report{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center;background:linear-gradient(145deg,#111f31,#0b1421);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 30px #0003}.human-panel{min-width:0;display:flex;justify-content:center;align-items:center}.human-panel svg{filter:drop-shadow(0 12px 18px #0004)}.simple-stats{display:grid;gap:12px}.simple-stats .report-stat{padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#192b40,#101b2a)}.finding{padding:10px 12px;margin:8px 0;border-right:3px solid var(--orange);background:#0e1928;border-radius:8px;font-size:14px}.finding.neutral{border-color:var(--cyan)}
+.simple-report{display:grid;grid-template-columns:1fr .9fr;gap:18px;align-items:center;background:radial-gradient(ellipse at 50% 25%,#24445b 0,#13283b 43%,#0b1421 100%);border:1px solid #36536b;border-radius:20px;padding:18px;box-shadow:0 16px 36px #0005}.human-panel{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}.human-panel svg{filter:drop-shadow(0 16px 18px #0005)}.simple-stats{display:grid;gap:12px}.simple-stats .report-stat{padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#192b40,#101b2a)}.finding{padding:10px 12px;margin:8px 0;border-right:3px solid var(--orange);background:#0e1928;border-radius:8px;font-size:14px}.finding.neutral{border-color:var(--cyan)}
 .note{padding:10px;border-radius:10px;background:#342a1c;color:#ffd9a5;font-size:12px}
 .good{color:var(--green)}.bad{color:var(--red)}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
@@ -73,22 +73,41 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <h2>۳) گزارش وضعیت بدن</h2>
 <div class="simple-report">
  <div class="human-panel">
-  <svg viewBox="0 0 300 600" role="img" aria-label="تصویر گرافیکی تمام‌قد بدن انسان" style="width:100%;max-height:490px">
-   <defs>
-    <linearGradient id="bodyFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9d0e8"/><stop offset=".52" stop-color="#edf4fb"/><stop offset="1" stop-color="#9bb4ce"/></linearGradient>
-    <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f8eae" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#496b8d" stop-opacity=".2"/></linearGradient>
-   </defs>
-   <ellipse cx="150" cy="575" rx="78" ry="10" fill="#6c8299" opacity=".18"/>
-   <g fill="url(#bodyFill)" stroke="#7996b5" stroke-width="2.2" stroke-linejoin="round">
-    <path d="M150 24c-23 0-39 18-39 43 0 26 16 44 39 44s39-18 39-44c0-25-16-43-39-43z"/>
-    <path d="M119 116c-17 4-29 13-38 31l-22 94c-3 13 3 24 13 26 10 2 17-5 20-16l22-73 7 91-16 104c-2 13 5 22 16 23 10 1 17-6 19-17l10-82 10 82c2 11 9 18 19 17 11-1 18-10 16-23l-16-104 7-91 22 73c3 11 10 18 20 16 10-2 16-13 13-26l-22-94c-9-18-21-27-38-31-11 9-22 13-32 13s-21-4-32-13z"/>
-    <path d="M111 119c-13 7-23 18-29 34l-31 100c-4 12 1 23 11 27 10 4 19-2 23-13l32-91 8-42z"/>
-    <path d="M189 119c13 7 23 18 29 34l31 100c4 12-1 23-11 27-10 4-19-2-23-13l-32-91-8-42z"/>
-    <path d="M122 374l-6 65-12 105c-1 10 5 17 15 17 9 0 15-6 17-15l14-93 14 93c2 9 8 15 17 15 10 0 16-7 15-17l-12-105-6-65z"/>
-   </g>
-   <path d="M150 112v451M104 153h92M111 263h78M119 374h62" stroke="url(#bodyShade)" stroke-width="3" fill="none" opacity=".9"/>
-   <g stroke="#52c7d9" stroke-width="1.8" stroke-dasharray="5 6" opacity=".85"><path d="M150 10v560"/><path d="M72 153h156"/><path d="M111 263h78"/><path d="M119 374h62"/></g>
-  </svg>  <div class="muted" style="text-align:center">نمای گرافیکی بدن انسان</div>
+  <svg viewBox="0 0 360 620" role="img" aria-label="تصویر گرافیکی آناتومیک بدن انسان از نمای روبه‌رو" style="width:100%;max-height:510px">
+<defs>
+ <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c9a8"/><stop offset=".48" stop-color="#dca987"/><stop offset="1" stop-color="#a97865"/></linearGradient>
+ <linearGradient id="skinLight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9d6c5b"/><stop offset=".48" stop-color="#f2c7a5"/><stop offset="1" stop-color="#b17d69"/></linearGradient>
+ <linearGradient id="backdrop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19334a"/><stop offset="1" stop-color="#0b1725"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<ellipse cx="180" cy="584" rx="91" ry="13" fill="#050b12" opacity=".55" filter="url(#soft)"/>
+<path d="M180 12v580" stroke="#5bd4df" stroke-width="1.2" stroke-dasharray="4 8" opacity=".22"/>
+<g fill="url(#skin)" stroke="#eac0a2" stroke-width="1.5" stroke-linejoin="round">
+ <!-- head and neck -->
+ <path d="M153 31Q180 13 207 31Q224 48 218 79Q213 108 194 119L194 139Q180 148 166 139L166 119Q147 108 142 79Q136 49 153 31Z"/>
+ <!-- torso, shoulders and arms -->
+ <path d="M165 133Q145 131 128 141Q108 146 99 166L78 238Q73 254 83 260Q95 266 102 250L126 193L119 276Q116 306 129 333L138 363L222 363L231 333Q244 306 241 276L234 193L258 250Q265 266 277 260Q287 254 282 238L261 166Q252 146 232 141Q215 131 195 133Q188 145 180 145Q172 145 165 133Z"/>
+ <!-- pelvis -->
+ <path d="M129 327Q150 337 180 337Q210 337 231 327L224 380Q208 397 180 397Q152 397 136 380Z"/>
+ <!-- legs -->
+ <path d="M137 374Q157 385 180 385Q203 385 223 374L215 455L207 530Q204 548 191 548Q178 548 177 530L170 448L163 530Q162 548 149 548Q136 548 133 530L125 455Z"/>
+ <!-- feet -->
+ <path d="M137 536Q130 549 122 562Q117 573 129 578L164 578Q173 574 169 562L163 541Z"/>
+ <path d="M197 541L191 562Q187 574 196 578L231 578Q243 573 238 562Q230 549 223 536Z"/>
+</g>
+<!-- anatomical form shading -->
+<g fill="none" stroke="#875f54" stroke-width="2" opacity=".48" stroke-linecap="round">
+ <path d="M180 146Q163 181 164 220Q166 259 180 282Q194 259 196 220Q197 181 180 146Z"/>
+ <path d="M126 165Q145 180 151 207M234 165Q215 180 209 207"/>
+ <path d="M145 282Q180 294 215 282M139 354Q180 367 221 354"/>
+ <path d="M151 393Q161 426 159 465M209 393Q199 426 201 465"/>
+ <path d="M161 472Q180 483 199 472M153 500Q160 515 158 532M207 500Q200 515 202 532"/>
+ <path d="M149 151Q180 162 211 151"/>
+</g>
+<g fill="#f6d5ba" opacity=".55"><ellipse cx="180" cy="74" rx="22" ry="31"/><path d="M144 172Q156 160 166 168L159 260Q146 249 144 172ZM216 172Q204 160 194 168L201 260Q214 249 216 172Z"/></g>
+<g fill="#57d2df" opacity=".9"><circle cx="180" cy="145" r="3.5"/><circle cx="128" cy="150" r="3"/><circle cx="232" cy="150" r="3"/><circle cx="140" cy="370" r="3"/><circle cx="220" cy="370" r="3"/><circle cx="145" cy="447" r="3"/><circle cx="215" cy="447" r="3"/></g>
+<g stroke="#6bd8e2" stroke-width="1" opacity=".23"><path d="M48 150H312M70 370H290M92 447H268"/></g>
+</svg>  <div class="muted" style="text-align:center">نمای آناتومیک شماتیک · روبه‌رو</div>
  </div>
  <div class="simple-stats" id="reportTop">
   <div class="report-stat"><span>قد</span><strong>—</strong></div>
@@ -102,7 +121,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
 </section>
-<section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار تشخیص پزشکی نیست. عکس معمولی استخوان‌ها، مهره‌ها یا زاویه Cobb را نشان نمی‌دهد و نمی‌تواند اسکولیوز یا بیماری ساختاری را تشخیص دهد. نتایج فقط تخمین پاسچر ظاهری از نقاط قابل مشاهده‌اند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
+<section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار فقط غربالگری ظاهری است. از نمای پشت، تقارن ارتفاع شانه و لگن و هم‌راستایی تقریبی اندام‌ها بررسی می‌شود؛ از نمای پهلو، راستای سر، تنه و وضعیت زانو در ایستادن ارزیابی می‌شود. عکس معمولی برای تشخیص اسکولیوز، چرخش مهره‌ها، کیفوز، لوردوز، چرخش لگن یا مشکلات کف پا کافی نیست. نقاط هوش مصنوعی تخمینی‌اند و زاویه دوربین، لباس و نحوه ایستادن بر نتیجه اثر می‌گذارند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -194,11 +213,29 @@ $('analyze').onclick=async()=>{
    const cmPerPx=heightCm/((bottomY-topY)*im.naturalHeight);
    values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
    if(view==='back'){
-    if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('ارتفاع شانه‌ها: '+(tilt<2?'طبیعی':'اختلاف دارد')); }
-    if(p.leftHip&&p.rightHip){const tilt=Math.abs(deg(p.leftHip,p.rightHip));values['شیب خط لگن']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('ارتفاع لگن: '+(tilt<2?'طبیعی':'اختلاف دارد')); }
-    if(p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle){const kneeGap=Math.abs(p.leftKnee.x-p.rightKnee.x)*im.naturalWidth*cmPerPx;const ankleGap=Math.abs(p.leftAnkle.x-p.rightAnkle.x)*im.naturalWidth*cmPerPx;values['فاصله بین زانوها']=kneeGap.toFixed(1)+' سانتی‌متر';values['فاصله بین مچ‌ها']=ankleGap.toFixed(1)+' سانتی‌متر';if(kneeGap-ankleGap>2.5)findings.push('محور پاها: احتمال حالت پرانتزی دیده می‌شود');else if(ankleGap-kneeGap>2.5)findings.push('محور پاها: احتمال حالت ضربدری دیده می‌شود');else findings.push('محور پاها: در تصویر طبیعی به نظر می‌رسد');}
+    if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
+    if(p.leftHip&&p.rightHip){const tilt=Math.abs(deg(p.leftHip,p.rightHip));values['شیب خط لگن']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع لگن: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
+    if(p.leftHip&&p.leftKnee&&p.leftAnkle&&p.rightHip&&p.rightKnee&&p.rightAnkle){
+      const legAngle=(hip,knee,ankle)=>Math.abs(180-Math.abs(deg(knee,hip)-deg(knee,ankle)));
+      const left=legAngle(p.leftHip,p.leftKnee,p.leftAnkle),right=legAngle(p.rightHip,p.rightKnee,p.rightAnkle);
+      values['زاویه زانوی راست و چپ']=left.toFixed(1)+'° / '+right.toFixed(1)+'°';
+      findings.push('راستای اندام‌های تحتانی: '+(Math.abs(left-right)<8?'تقارن تقریبی دو سمت دیده می‌شود':'عدم تقارن احتمالی؛ نیازمند بررسی'));
+    }
    }else{
-    if(p.leftEar&&p.leftShoulder){const torso=Math.abs((p.leftHip?.y??p.leftShoulder.y+.25)-p.leftShoulder.y);const ratio=torso>0?Math.abs(p.leftEar.x-p.leftShoulder.x)/torso:0;values['فاصله افقی گوش تا شانه نسبت به تنه']=(ratio*100).toFixed(1)+'٪';findings.push('راستای سر نسبت به شانه: '+(ratio<.18?'طبیعی به نظر می‌رسد':'نیازمند بررسی'));}
+    if(p.leftEar&&p.leftShoulder&&p.leftHip){
+      const trunkHeight=Math.max(.001,Math.abs(p.leftHip.y-p.leftShoulder.y));
+      const headOffset=(p.leftEar.x-p.leftShoulder.x)/trunkHeight;
+      values['جابه‌جایی افقی سر نسبت به شانه']=(headOffset*100).toFixed(1)+'٪ طول تنه';
+      findings.push('راستای سر نسبت به شانه: '+(Math.abs(headOffset)<.18?'هم‌راستایی تقریبی':'جلوآمدگی یا عقب‌رفتگی احتمالی؛ نیازمند بررسی'));
+      const trunkLean=Math.abs(Math.atan2(p.leftHip.x-p.leftShoulder.x,p.leftHip.y-p.leftShoulder.y)*180/Math.PI);
+      values['انحراف تنه از راستای قائم']=trunkLean.toFixed(1)+'°';
+      findings.push('راستای تنه: '+(trunkLean<5?'نزدیک به قائم':'انحراف ظاهری از قائم؛ نیازمند بررسی'));
+    }
+    if(p.leftHip&&p.leftKnee&&p.leftAnkle){
+      const kneeAngle=Math.abs(180-Math.abs(deg(p.leftHip,p.leftKnee)-deg(p.leftAnkle,p.leftKnee)));
+      values['زاویه خمیدگی زانو در حالت ایستاده']=kneeAngle.toFixed(1)+'° (تخمینی)';
+      findings.push('وضعیت زانو در نمای پهلو: '+(kneeAngle<12?'نزدیک به حالت کشیده':'خمیدگی قابل مشاهده؛ با وضعیت ایستادن تطبیق داده شود'));
+    }
     if(p.leftShoulder&&p.leftHip)values['زاویه خط شانه تا لگن']=Math.abs(deg(p.leftShoulder,p.leftHip)+90).toFixed(1)+'° نسبت به قائم';
     if(p.leftHip&&p.leftKnee)values['زاویه ران نسبت به قائم']=Math.abs(deg(p.leftHip,p.leftKnee)+90).toFixed(1)+'°';
    }
@@ -208,7 +245,7 @@ $('analyze').onclick=async()=>{
    drawDiagram(p,view,view==='back'?'diagramBack':'diagramSide');
   }
   if(!allMetrics.length)throw new Error('در هیچ‌یک از دو عکس نقاط کافی شناسایی نشد.');
-  if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nاین نتیجه فقط مشاهده ظاهری از روی عکس است و تشخیص پزشکی نیست.';
+  if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
   $('status').textContent='تحلیل دو نما انجام شد و نتایج در یک گزارش ترکیب شدند.';
