@@ -165,6 +165,7 @@ function detectFrame(imageData,detector){
  return pointsFromLandmarks(lm);
 }
 function angle(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+function lineTilt(a,b){return Math.atan2(Math.abs(b.y-a.y),Math.abs(b.x-a.x))*180/Math.PI}
 function drawDiagram(kind,p){
  const c=diagrams[kind],ctx=c.getContext('2d');ctx.clearRect(0,0,520,620);ctx.fillStyle='#08111d';ctx.fillRect(0,0,520,620);
  ctx.strokeStyle='#24364a';ctx.lineWidth=1;for(let y=40;y<620;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(520,y);ctx.stroke()}
@@ -184,14 +185,14 @@ function backAnalysis(p){
   const midSh=(p.leftShoulder.y+p.rightShoulder.y)/2;
   const torso=midHip===null?null:Math.abs(midHip-midSh);
   out['اختلاف نسبی ارتفاع شانه‌ها']=torso&&torso>.01?(sh/torso*100).toFixed(1)+'٪ طول تنه':'قابل محاسبه نیست';
-  out['ارزیابی ظاهری شانه‌ها']=sh<.008?'تقریباً هم‌سطح':(p.leftShoulder.y>p.rightShoulder.y?'سمت چپ تصویر پایین‌تر':'سمت راست تصویر پایین‌تر');
-  out['شیب خط شانه']=Math.abs(angle(p.leftShoulder,p.rightShoulder)).toFixed(1)+' درجه';
+  out['ارزیابی ظاهری شانه‌ها']=sh<.008?'تقریباً هم‌سطح':(p.leftShoulder.y>p.rightShoulder.y?'شانه چپ بدن پایین‌تر':'شانه راست بدن پایین‌تر');
+  out['شیب خط شانه']=lineTilt(p.leftShoulder,p.rightShoulder).toFixed(1)+' درجه';
  }else out['ارزیابی شانه‌ها']='نقاط هر دو شانه به‌خوبی تشخیص داده نشدند.';
  if(p.leftHip&&p.rightHip){
   const hd=Math.abs(p.leftHip.y-p.rightHip.y);
   out['اختلاف نسبی ارتفاع لگن']= (hd*100).toFixed(2)+'٪ ارتفاع تصویر';
   out['ارزیابی ظاهری لگن']=hd<.008?'تقریباً هم‌سطح':(p.leftHip.y>p.rightHip.y?'سمت چپ تصویر پایین‌تر':'سمت راست تصویر پایین‌تر');
-  out['شیب خط لگن']=Math.abs(angle(p.leftHip,p.rightHip)).toFixed(1)+' درجه';
+  out['شیب خط لگن']=lineTilt(p.leftHip,p.rightHip).toFixed(1)+' درجه';
  }else out['ارزیابی لگن']='نقاط هر دو سمت لگن تشخیص داده نشدند.';
  return out;
 }
@@ -204,7 +205,7 @@ function sideAnalysis(p){
  if(ear&&shoulder){
   const dx=ear.x-shoulder.x;
   out['راستای سر نسبت به شانه']=Math.abs(dx)<.015?'تقریباً روی خط شانه':(dx>0?'سر در تصویر جلوتر از شانه':'سر در تصویر عقب‌تر از شانه');
-  out['زاویه خط گوش تا شانه']=Math.abs(angle(shoulder,ear)).toFixed(1)+' درجه نسبت به افق';
+  out['زاویه خط گوش تا شانه']=lineTilt(shoulder,ear).toFixed(1)+' درجه نسبت به افق';
  }else out['وضعیت سر و گردن']='نقاط سر و شانه در نمای پهلو کامل شناسایی نشدند.';
  if(shoulder&&hip)out['زاویه خط شانه تا لگن']=Math.abs(angle(shoulder,hip)+90).toFixed(1)+' درجه نسبت به قائم';
  else out['راستای تنه']='نقاط شانه و لگن در نمای پهلو کامل شناسایی نشدند.';
