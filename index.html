@@ -21,6 +21,18 @@ canvas{width:100%;background:#08111d;border-radius:12px;display:block}
 .good{color:var(--green)}.bad{color:var(--red)}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(min-width:700px){.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+
+@media print{
+ @page{size:A4;margin:18mm}
+ html,body{background:#fff!important;color:#111!important;color-scheme:light!important}
+ header,footer,main>section:not(#reportSection),#reportSection .actions{display:none!important}
+ main{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+ #reportSection{display:block!important;background:#fff!important;color:#111!important;border:0!important;border-radius:0!important;padding:0!important}
+ #reportSection h2{font-size:20px;color:#111!important;border-bottom:2px solid #333;padding-bottom:8px}
+ #report{color:#111!important;font-family:Tahoma,Arial,sans-serif!important;font-size:13pt!important;line-height:2!important;white-space:pre-wrap!important;overflow-wrap:anywhere}
+ #report:empty:after{content:"ابتدا تحلیل را اجرا کنید."}
+ #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
+}
 </style>
 </head>
 <body>
@@ -51,7 +63,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <section class="card"><h2>۳) نمای شماتیک تحلیل</h2><canvas id="diagram" width="520" height="620" aria-label="نمای شماتیک وضعیت بدن"></canvas><p class="muted">این تصویر شماتیک از نقاط تخمینی بدن ساخته می‌شود و عکس واقعی فرد در آن نمایش داده نمی‌شود.</p></section>
 <section class="card"><h2>۴) اندازه‌گیری‌های ظاهری</h2><div class="grid" id="metrics"><div class="metric"><span>وضعیت</span><b>—</b></div></div></section>
 </div>
-<section class="card"><h2>۵) گزارش متنی</h2><div id="report" class="muted">پس از تحلیل، گزارش در این بخش نمایش داده می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button></div></section>
+<section class="card" id="reportSection"><h2>۵) گزارش متنی</h2><div id="report" class="muted">پس از تحلیل، گزارش در این بخش نمایش داده می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button><button class="btn primary" id="pdfReport">دریافت گزارش PDF</button></div><p class="muted">با زدن دریافت PDF، پنجره چاپ گوشی باز می‌شود؛ گزینه «Save as PDF / ذخیره به‌صورت PDF» را انتخاب کنید.</p></section>
 <section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار تشخیص پزشکی نیست. عکس معمولی استخوان‌ها، مهره‌ها یا زاویه Cobb را نشان نمی‌دهد و نمی‌تواند اسکولیوز یا بیماری ساختاری را تشخیص دهد. نتایج فقط تخمین پاسچر ظاهری از نقاط قابل مشاهده‌اند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
@@ -139,6 +151,10 @@ $('analyze').onclick=async()=>{
  if(Object.keys(values).length<3)throw new Error('نقاط کافی برای تحلیل شناسایی نشدند.');
  show({...p,values},view);$('status').textContent='تحلیل انجام شد. اعداد تخمینی‌اند و باید با بررسی متخصص تفسیر شوند.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
+};
+$('pdfReport').onclick=()=>{
+ if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
+ window.print();
 };
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
 window.addEventListener('pagehide',()=>{clearImage()});
