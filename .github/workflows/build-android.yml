@@ -7,6 +7,7 @@ on:
       - 'capacitor.config.json'
       - 'package.json'
       - 'www/**'
+      - 'docs/posture.html'
       - '.github/workflows/build-android.yml'
 
 jobs:
@@ -35,6 +36,56 @@ jobs:
         run: npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
       - name: Generate Android project
         run: npx cap add android
+      - name: Add native Android PDF print bridge
+        run: |
+          mkdir -p android/app/src/main/java/com/engamir/posturescanner
+          cat > android/app/src/main/java/com/engamir/posturescanner/MainActivity.java <<'EOF'
+          package com.engamir.posturescanner;
+
+          import android.content.Context;
+          import android.print.PrintAttributes;
+          import android.print.PrintManager;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onStart() {
+                  super.onStart();
+                  WebView webView = getBridge().getWebView();
+                  webView.addJavascriptInterface(new PdfBridge(this, webView), "AndroidPdf");
+              }
+
+              private static class PdfBridge {
+                  private final MainActivity activity;
+                  private final WebView webView;
+
+                  PdfBridge(MainActivity activity, WebView webView) {
+                      this.activity = activity;
+                      this.webView = webView;
+                  }
+
+                  @JavascriptInterface
+                  public void printReport() {
+                      activity.runOnUiThread(() -> {
+                          PrintManager printManager = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+                          if (printManager == null) return;
+                          PrintAttributes attributes = new PrintAttributes.Builder()
+                              .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                              .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                              .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                              .build();
+                          printManager.print(
+                              "PostureScanner-Report",
+                              webView.createPrintDocumentAdapter("PostureScanner-Report"),
+                              attributes
+                          );
+                      });
+                  }
+              }
+          }
+          EOF
       - name: Build debug APK
         run: |
           cd android
