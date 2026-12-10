@@ -163,7 +163,7 @@ $('camBtn').onclick=async()=>{
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
 $('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=c.toDataURL('image/jpeg',.85);el.style.display='block';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
-$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>'lastReport=''};
+$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function drawPointReport(p,view,im,cmPerPx,floorY){
  const back=view==='back',dots=$(back?'backPointDots':'sidePointDots'),list=$(back?'backPointLabels':'sidePointLabels');
