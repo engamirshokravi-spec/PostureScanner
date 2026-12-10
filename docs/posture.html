@@ -211,7 +211,8 @@ $('analyze').onclick=async()=>{
    const values={},topY=(p.leftEar&&p.rightEar)?Math.min(p.leftEar.y,p.rightEar.y):(lm[0]?.visibility>.25?lm[0].y:Math.min(...Object.values(p).map(q=>q.y)));
    const bottomY=Math.max(p.leftAnkle?.y??0,p.rightAnkle?.y??0);
    if(!(bottomY>topY)){combined+='\n\n'+(view==='back'?'نمای پشت':'نمای پهلو')+': سر و مچ پا برای مقیاس قابل تشخیص نبودند.';continue}
-   const cmPerPx=heightCm/((bottomY-topY)*im.naturalHeight);\n   drawPointReport(p,view,im,cmPerPx,bottomY);
+   const cmPerPx=heightCm/((bottomY-topY)*im.naturalHeight);
+   drawPointReport(p,view,im,cmPerPx,bottomY);
    values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
    if(view==='back'){
     if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
