@@ -13,7 +13,7 @@ h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #3a526d;background:#20334a;color:white;border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;cursor:pointer}.btn.primary{background:#087e91;border-color:#159caf}.btn.warn{background:#543a25;border-color:#79532d}
 input,select{font:inherit;color:var(--text);background:#0e1928;border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
 .file-picker{display:block;width:100%;min-height:48px;cursor:pointer;background:#087e91;border-color:#159caf}
-#preview{width:100%;max-height:440px;object-fit:contain;background:#080e17;border-radius:12px;margin-top:12px;display:none}
+#previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px} .preview-box{min-width:0;background:#080e17;border:1px solid var(--line);border-radius:12px;padding:8px}.preview-box img{width:100%;max-height:340px;object-fit:contain;display:none}.preview-box b{font-size:12px;color:var(--muted)}
 #camera{width:100%;border-radius:12px;display:none;background:#05090e;max-height:440px;object-fit:contain}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:10px;background:#0e1928;border:1px solid var(--line);border-radius:12px}.metric b{display:block;font-size:19px;color:var(--cyan);direction:ltr;text-align:right}.metric span{font-size:12px;color:var(--muted)}
 canvas{width:100%;background:#08111d;border-radius:12px;display:block}
@@ -58,13 +58,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="view">نوع نما:</label><select id="view"><option value="back">پشت</option><option value="side">پهلو</option></select>
 <label for="scale">طول نشانگر مرجع (سانتی‌متر):</label><input id="scale" type="number" min="1" max="200" value="10" style="width:85px">
 </div>
-<video id="camera" playsinline autoplay muted></video><img id="preview" alt="پیش‌نمایش موقت تصویر انتخاب‌شده">
+<video id="camera" playsinline autoplay muted></video><div id="previews"><div class="preview-box"><b>نمای پشت</b><img id="previewBack" alt="پیش‌نمایش نمای پشت"></div><div class="preview-box"><b>نمای پهلو</b><img id="previewSide" alt="پیش‌نمایش نمای پهلو"></div></div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
 <h2>۲) تحلیل وضعیت بدن</h2>
 <div class="actions"><button class="btn primary" id="analyze">تحلیل تصویر</button><button class="btn" id="demo">نمایش نمونه آزمایشی</button></div>
-<p class="muted" id="status">برای شروع، تصویر انتخاب کنید یا نمونه آزمایشی را ببینید.</p>
+<p class="muted" id="status">برای تحلیل ترکیبی، هر دو عکس پشت و پهلو را انتخاب کنید.</p>
 <div class="note">کالیبراسیون: نشانگر با طول واقعی معلوم را در همان صفحه بدن و نزدیک بدن قرار دهید. نسخه فعلی اندازه‌های نسبی و زاویه‌های تقریبی را محاسبه می‌کند؛ عدد سانتی‌متری فقط وقتی معتبر است که نشانگر در تصویر قابل تشخیص و هم‌صفحه با بدن باشد.</div>
 </section>
 <div class="twocol">
@@ -76,7 +76,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
-let sourceImage=null,stream=null,poseLandmarker=null,lastReport='',objectUrl=null;
+let images={back:null,side:null},objectUrls={back:null,side:null},stream=null,poseLandmarker=null,lastReport='';
 const metricsEl=$('metrics'),reportEl=$('report'),canvas=$('diagram'),ctx=canvas.getContext('2d');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
@@ -88,24 +88,22 @@ async function loadPose(){
  return poseLandmarker;
 }
 function clearImage(){
- sourceImage=null;$('preview').removeAttribute('src');$('preview').style.display='none';
- if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+ images={back:null,side:null};for(const v of ['back','side']){$('preview'+(v==='back'?'Back':'Side')).removeAttribute('src');$('preview'+(v==='back'?'Back':'Side')).style.display='none';if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
  $('fileBack').value='';$('fileSide').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- $('status').textContent='تصویر پاک شد. داده تصویری در برنامه نگهداری نمی‌شود.';
+ $('status').textContent='هر دو تصویر پاک شدند. داده تصویری در برنامه نگهداری نمی‌شود.';
 }
 function loadGalleryImage(e,view){
  const f=e.target.files?.[0];if(!f)return;
  if(!f.type.startsWith('image/')){alert('فایل تصویر انتخاب کنید.');e.target.value='';return}
  $('view').value=view;
- if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
+ if(objectUrls[view])URL.revokeObjectURL(objectUrls[view]);
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
- sourceImage=null;$('preview').removeAttribute('src');$('preview').style.display='none';
- objectUrl=URL.createObjectURL(f);const im=new Image();
- im.onload=()=>{sourceImage=im;$('preview').src=objectUrl;$('preview').style.display='block';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' آماده تحلیل است.'};
+ const url=URL.createObjectURL(f);objectUrls[view]=url;const im=new Image();
+ im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=url;el.style.display='block';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
- im.src=objectUrl;
+ im.src=url;
 }
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
@@ -113,7 +111,7 @@ $('camBtn').onclick=async()=>{
  try{clearImage();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ تمام بدن را در کادر قرار دهید.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
-$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>{sourceImage=im;$('preview').src=c.toDataURL('image/jpeg',.85);$('preview').style.display='block';$('status').textContent='فریم ثبت شد؛ فقط در حافظه موقت صفحه است.'};im.src=c.toDataURL('image/jpeg',.85)};
+$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=c.toDataURL('image/jpeg',.85);el.style.display='block';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';ctx.clearRect(0,0,canvas.width,canvas.height);lastReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function drawDiagram(p,view){
@@ -141,41 +139,48 @@ function sample(){
 }
 $('demo').onclick=sample;
 $('analyze').onclick=async()=>{
- if(!sourceImage){$('status').textContent='ابتدا تصویر انتخاب کنید یا نمونه آزمایشی را بزنید.';return}
- try{
- const detector=await loadPose();const result=detector.detect(sourceImage);const lm=result.landmarks?.[0];
- if(!lm){$('status').textContent='نقاط بدن شناسایی نشدند. عکس تمام‌قد، واضح و با نور بهتر بگیرید.';return}
- const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
- const p={};for(const [k,i] of Object.entries(names)){const q=lm[i];if(q&&q.visibility>.25)p[k]={x:q.x,y:q.y}}
- const view=$('view').value,values={};
- const heightCm=Number($('heightCm').value);
+ const selected=['back','side'].filter(v=>images[v]);
+ if(!selected.length){$('status').textContent='ابتدا عکس نمای پشت و/یا پهلو را انتخاب کنید.';return}
+ if(selected.length<2){$('status').textContent='فعلاً فقط یک نما انتخاب شده است. برای تحلیل ترکیبی، عکس نمای دیگر را هم اضافه کنید.';return}
+ const heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value);
  if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
- const weightKg=Number($('weightKg').value);
  if(!Number.isFinite(weightKg)||weightKg<20||weightKg>300){$('status').textContent='وزن را بین ۲۰ تا ۳۰۰ کیلوگرم وارد کنید.';return}
- const bmi=weightKg/Math.pow(heightCm/100,2);
- const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
- const topY=(p.leftEar&&p.rightEar)?Math.min(p.leftEar.y,p.rightEar.y):(lm[0]?.visibility>.25?lm[0].y:Math.min(...Object.values(p).map(q=>q.y)));
- const bottomY=Math.max(p.leftAnkle?.y??0,p.rightAnkle?.y??0);
- if(!(bottomY>topY)){ $('status').textContent='سر و هر دو مچ پا باید در تصویر دیده شوند تا مقیاس تخمین زده شود.';return }
- const bodyHeightPx=(bottomY-topY)*sourceImage.naturalHeight;
- const cmPerPx=heightCm/bodyHeightPx;
- values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
- values['قد واردشده']=heightCm+' سانتی‌متر';
- values['وزن واردشده']=weightKg+' کیلوگرم';
- values['شاخص توده بدنی (BMI)']=bmi.toFixed(1)+' — '+bmiLabel;
- if(view==='back'){
- if(p.leftShoulder&&p.rightShoulder)values['شیب خط شانه']=Math.abs(deg(p.leftShoulder,p.rightShoulder)).toFixed(1)+'°';
- if(p.leftHip&&p.rightHip)values['شیب خط لگن']=Math.abs(deg(p.leftHip,p.rightHip)).toFixed(1)+'°';
- if(p.leftShoulder&&p.rightShoulder){values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*100).toFixed(1)+'٪ ارتفاع تصویر';values['اختلاف ارتفاع شانه‌ها (تخمینی)']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*sourceImage.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر'}
- if(p.leftHip&&p.rightHip){values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*100).toFixed(1)+'٪ ارتفاع تصویر';values['اختلاف ارتفاع لگن (تخمینی)']=(Math.abs(p.leftHip.y-p.rightHip.y)*sourceImage.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر'}
- }else{
- if(p.leftEar&&p.leftShoulder)values['زاویه تقریبی سر و شانه']=Math.abs(deg(p.leftShoulder,p.leftEar)).toFixed(1)+'°';
- if(p.leftShoulder&&p.leftHip)values['زاویه خط شانه تا لگن']=Math.abs(deg(p.leftShoulder,p.leftHip)+90).toFixed(1)+'° نسبت به قائم';
- if(p.leftHip&&p.leftKnee)values['زاویه ران نسبت به قائم']=Math.abs(deg(p.leftHip,p.leftKnee)+90).toFixed(1)+'°';
- }
- values['نوع نما']=view==='back'?'پشت':'پهلو';values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' از 10';
- if(Object.keys(values).length<3)throw new Error('نقاط کافی برای تحلیل شناسایی نشدند.');
- show({...p,values},view);$('status').textContent='تحلیل انجام شد. مقیاس از قد واردشده و طول بدن در عکس تخمین زده شده؛ اعداد سانتی‌متری دقیق یا تشخیصی نیستند.';
+ try{
+  const detector=await loadPose(),bmi=weightKg/Math.pow(heightCm/100,2);
+  const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
+  const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
+  let combined='گزارش ترکیبی تحلیل پاسچر (نمای پشت + نمای پهلو)\n';
+  combined+='قد: '+heightCm+' سانتی‌متر\nوزن: '+weightKg+' کیلوگرم\nBMI: '+bmi.toFixed(1)+' — '+bmiLabel+'\n';
+  let allMetrics=[];
+  for(const view of ['back','side']){
+   const im=images[view];if(!im)continue;
+   $('status').textContent='در حال تحلیل نمای '+(view==='back'?'پشت':'پهلو')+'...';
+   const result=detector.detect(im),lm=result.landmarks?.[0];
+   if(!lm){combined+='\n\n'+(view==='back'?'نمای پشت':'نمای پهلو')+': نقاط بدن شناسایی نشدند.';continue}
+   const p={};for(const [k,i] of Object.entries(names)){const q=lm[i];if(q&&q.visibility>.25)p[k]={x:q.x,y:q.y}}
+   const values={},topY=(p.leftEar&&p.rightEar)?Math.min(p.leftEar.y,p.rightEar.y):(lm[0]?.visibility>.25?lm[0].y:Math.min(...Object.values(p).map(q=>q.y)));
+   const bottomY=Math.max(p.leftAnkle?.y??0,p.rightAnkle?.y??0);
+   if(!(bottomY>topY)){combined+='\n\n'+(view==='back'?'نمای پشت':'نمای پهلو')+': سر و مچ پا برای مقیاس قابل تشخیص نبودند.';continue}
+   const cmPerPx=heightCm/((bottomY-topY)*im.naturalHeight);
+   values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
+   if(view==='back'){
+    if(p.leftShoulder&&p.rightShoulder){values['شیب خط شانه']=Math.abs(deg(p.leftShoulder,p.rightShoulder)).toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)'}
+    if(p.leftHip&&p.rightHip){values['شیب خط لگن']=Math.abs(deg(p.leftHip,p.rightHip)).toFixed(1)+'°';values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)'}
+   }else{
+    if(p.leftEar&&p.leftShoulder)values['زاویه تقریبی سر و شانه']=Math.abs(deg(p.leftShoulder,p.leftEar)).toFixed(1)+'°';
+    if(p.leftShoulder&&p.leftHip)values['زاویه خط شانه تا لگن']=Math.abs(deg(p.leftShoulder,p.leftHip)+90).toFixed(1)+'° نسبت به قائم';
+    if(p.leftHip&&p.leftKnee)values['زاویه ران نسبت به قائم']=Math.abs(deg(p.leftHip,p.leftKnee)+90).toFixed(1)+'°';
+   }
+   values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' از 10';
+   combined+='\n\n--- '+(view==='back'?'تحلیل نمای پشت':'تحلیل نمای پهلو')+' ---\n'+Object.entries(values).map(([k,v])=>k+': '+v).join('\n');
+   allMetrics.push(...Object.entries(values).map(([k,v])=>[(view==='back'?'پشت · ':'پهلو · ')+k,v]));
+   if(view==='back'||!images.back)drawDiagram(p,view);
+  }
+  if(!allMetrics.length)throw new Error('در هیچ‌یک از دو عکس نقاط کافی شناسایی نشد.');
+  combined+='\n\nتوجه: اندازه‌های سانتی‌متری تخمینی‌اند و تشخیص پزشکی محسوب نمی‌شوند.';
+  metricsEl.innerHTML=allMetrics.map(([k,v])=>'<div class="metric"><span>'+k+'</span><b>'+v+'</b></div>').join('');
+  lastReport=combined;reportEl.textContent=combined;
+  $('status').textContent='تحلیل دو نما انجام شد و نتایج در یک گزارش ترکیب شدند.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
 $('pdfReport').onclick=()=>{
