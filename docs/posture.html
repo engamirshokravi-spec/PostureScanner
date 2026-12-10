@@ -47,6 +47,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <button class="btn warn" id="clearBtn">پاک‌کردن تصویر</button>
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<label for="heightCm">قد واقعی فرد (سانتی‌متر):</label><input id="heightCm" type="number" min="80" max="230" step="1" placeholder="مثلاً 175" style="width:110px" required>
+<span class="muted">برای تخمین مقیاس، قد را وارد کنید.</span>
+</div>
+<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <label for="view">نوع نما:</label><select id="view"><option value="back">پشت</option><option value="side">پهلو</option></select>
 <label for="scale">طول نشانگر مرجع (سانتی‌متر):</label><input id="scale" type="number" min="1" max="200" value="10" style="width:85px">
 </div>
@@ -137,11 +141,20 @@ $('analyze').onclick=async()=>{
  const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
  const p={};for(const [k,i] of Object.entries(names)){const q=lm[i];if(q&&q.visibility>.25)p[k]={x:q.x,y:q.y}}
  const view=$('view').value,values={};
+ const heightCm=Number($('heightCm').value);
+ if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
+ const topY=(p.leftEar&&p.rightEar)?Math.min(p.leftEar.y,p.rightEar.y):(lm[0]?.visibility>.25?lm[0].y:Math.min(...Object.values(p).map(q=>q.y)));
+ const bottomY=Math.max(p.leftAnkle?.y??0,p.rightAnkle?.y??0);
+ if(!(bottomY>topY)){ $('status').textContent='سر و هر دو مچ پا باید در تصویر دیده شوند تا مقیاس تخمین زده شود.';return }
+ const bodyHeightPx=(bottomY-topY)*sourceImage.naturalHeight;
+ const cmPerPx=heightCm/bodyHeightPx;
+ values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
+ values['قد واردشده']=heightCm+' سانتی‌متر';
  if(view==='back'){
  if(p.leftShoulder&&p.rightShoulder)values['شیب خط شانه']=Math.abs(deg(p.leftShoulder,p.rightShoulder)).toFixed(1)+'°';
  if(p.leftHip&&p.rightHip)values['شیب خط لگن']=Math.abs(deg(p.leftHip,p.rightHip)).toFixed(1)+'°';
- if(p.leftShoulder&&p.rightShoulder)values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*100).toFixed(1)+'٪ ارتفاع تصویر';
- if(p.leftHip&&p.rightHip)values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*100).toFixed(1)+'٪ ارتفاع تصویر';
+ if(p.leftShoulder&&p.rightShoulder){values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*100).toFixed(1)+'٪ ارتفاع تصویر';values['اختلاف ارتفاع شانه‌ها (تخمینی)']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*sourceImage.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر'}
+ if(p.leftHip&&p.rightHip){values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*100).toFixed(1)+'٪ ارتفاع تصویر';values['اختلاف ارتفاع لگن (تخمینی)']=(Math.abs(p.leftHip.y-p.rightHip.y)*sourceImage.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر'}
  }else{
  if(p.leftEar&&p.leftShoulder)values['زاویه تقریبی سر و شانه']=Math.abs(deg(p.leftShoulder,p.leftEar)).toFixed(1)+'°';
  if(p.leftShoulder&&p.leftHip)values['زاویه خط شانه تا لگن']=Math.abs(deg(p.leftShoulder,p.leftHip)+90).toFixed(1)+'° نسبت به قائم';
@@ -149,7 +162,7 @@ $('analyze').onclick=async()=>{
  }
  values['نوع نما']=view==='back'?'پشت':'پهلو';values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' از 10';
  if(Object.keys(values).length<3)throw new Error('نقاط کافی برای تحلیل شناسایی نشدند.');
- show({...p,values},view);$('status').textContent='تحلیل انجام شد. اعداد تخمینی‌اند و باید با بررسی متخصص تفسیر شوند.';
+ show({...p,values},view);$('status').textContent='تحلیل انجام شد. مقیاس از قد واردشده و طول بدن در عکس تخمین زده شده؛ اعداد سانتی‌متری دقیق یا تشخیصی نیستند.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
 $('pdfReport').onclick=()=>{
