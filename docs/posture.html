@@ -42,7 +42,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <h2>۱) انتخاب تصویر و نما</h2>
 <p class="muted">برای اندازه‌گیری بهتر، تمام بدن از سر تا پا دیده شود؛ دوربین ثابت، روبه‌روی بدن و بدون زاویه باشد. لباس جذب و نور یکنواخت دقت تخمین را بهتر می‌کند.</p>
 <div class="actions">
-<input id="file" class="file-picker" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" aria-label="انتخاب عکس از گالری">
+<label class="btn primary" for="fileBack">انتخاب عکس نمای پشت از گالری</label>
+<input id="fileBack" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
+<label class="btn primary" for="fileSide">انتخاب عکس نمای پهلو از گالری</label>
+<input id="fileSide" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
 <button class="btn" id="camBtn">فعال‌کردن دوربین</button><button class="btn" id="snapBtn" hidden>ثبت فریم</button>
 <button class="btn warn" id="clearBtn">پاک‌کردن تصویر</button>
 </div>
@@ -87,22 +90,25 @@ async function loadPose(){
 function clearImage(){
  sourceImage=null;$('preview').removeAttribute('src');$('preview').style.display='none';
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
- $('file').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
+ $('fileBack').value='';$('fileSide').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('status').textContent='تصویر پاک شد. داده تصویری در برنامه نگهداری نمی‌شود.';
 }
-$('file').addEventListener('change',e=>{
+function loadGalleryImage(e,view){
  const f=e.target.files?.[0];if(!f)return;
  if(!f.type.startsWith('image/')){alert('فایل تصویر انتخاب کنید.');e.target.value='';return}
+ $('view').value=view;
  if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
  sourceImage=null;$('preview').removeAttribute('src');$('preview').style.display='none';
  objectUrl=URL.createObjectURL(f);const im=new Image();
- im.onload=()=>{sourceImage=im;$('preview').src=objectUrl;$('preview').style.display='block';$('status').textContent='تصویر آماده تحلیل است؛ فایل فقط در همین مرورگر خوانده می‌شود.'};
+ im.onload=()=>{sourceImage=im;$('preview').src=objectUrl;$('preview').style.display='block';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' آماده تحلیل است.'};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
  im.src=objectUrl;
-});
+}
+$('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
+$('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
 $('camBtn').onclick=async()=>{
  try{clearImage();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ تمام بدن را در کادر قرار دهید.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
