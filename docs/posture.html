@@ -213,6 +213,8 @@ $('analyze').onclick=async()=>{
    if(!(bottomY>topY)){combined+='\n\n'+(view==='back'?'نمای پشت':'نمای پهلو')+': سر و مچ پا برای مقیاس قابل تشخیص نبودند.';continue}
    const cmPerPx=heightCm/((bottomY-topY)*im.naturalHeight);
    drawPointReport(p,view,im,cmPerPx,bottomY);
+   const pointNames={leftEar:'ارتفاع گوش',leftShoulder:'ارتفاع شانه چپ',rightShoulder:'ارتفاع شانه راست',leftHip:'ارتفاع لگن چپ',rightHip:'ارتفاع لگن راست',leftKnee:'ارتفاع زانوی چپ',rightKnee:'ارتفاع زانوی راست',leftAnkle:'ارتفاع مچ پای چپ',rightAnkle:'ارتفاع مچ پای راست'};
+   for(const [key,label] of Object.entries(pointNames)){if(p[key])values[label+' از کف']=(Math.max(0,(bottomY-p[key].y)*im.naturalHeight*cmPerPx)).toFixed(1)+' cm (تخمینی)';}
    values['مقیاس تخمینی']=cmPerPx.toFixed(3)+' سانتی‌متر بر پیکسل';
    if(view==='back'){
     if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
