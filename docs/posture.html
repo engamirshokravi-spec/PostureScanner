@@ -63,7 +63,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <section class="card"><h2>۳) نمای شماتیک تحلیل</h2><canvas id="diagram" width="520" height="620" aria-label="نمای شماتیک وضعیت بدن"></canvas><p class="muted">این تصویر شماتیک از نقاط تخمینی بدن ساخته می‌شود و عکس واقعی فرد در آن نمایش داده نمی‌شود.</p></section>
 <section class="card"><h2>۴) اندازه‌گیری‌های ظاهری</h2><div class="grid" id="metrics"><div class="metric"><span>وضعیت</span><b>—</b></div></div></section>
 </div>
-<section class="card" id="reportSection"><h2>۵) گزارش متنی</h2><div id="report" class="muted">پس از تحلیل، گزارش در این بخش نمایش داده می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button><button class="btn primary" id="pdfReport">دریافت گزارش PDF</button></div><p class="muted">با زدن دریافت PDF، پنجره چاپ گوشی باز می‌شود؛ گزینه «Save as PDF / ذخیره به‌صورت PDF» را انتخاب کنید.</p></section>
+<section class="card" id="reportSection"><h2>۵) گزارش متنی</h2><div id="report" class="muted">پس از تحلیل، گزارش در این بخش نمایش داده می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button><button class="btn primary" id="pdfReport">دریافت گزارش PDF</button></div><p class="muted">در اپ اندروید، پنجره چاپ سیستم باز می‌شود؛ گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.</p></section>
 <section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار تشخیص پزشکی نیست. عکس معمولی استخوان‌ها، مهره‌ها یا زاویه Cobb را نشان نمی‌دهد و نمی‌تواند اسکولیوز یا بیماری ساختاری را تشخیص دهد. نتایج فقط تخمین پاسچر ظاهری از نقاط قابل مشاهده‌اند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
@@ -154,7 +154,14 @@ $('analyze').onclick=async()=>{
 };
 $('pdfReport').onclick=()=>{
  if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
- window.print();
+ try{
+  if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
+   $('status').textContent='در حال آماده‌سازی گزارش PDF...';
+   window.AndroidPdf.printReport();
+  }else{
+   window.print();
+  }
+ }catch(e){$('status').textContent='باز کردن خروجی PDF ناموفق بود: '+e.message}
 };
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
 window.addEventListener('pagehide',()=>{clearImage()});
