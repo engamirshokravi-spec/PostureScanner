@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
 }
 
-.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:330px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#27445a,#101d2b 72%);border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#ffd17d;stroke:#173247;stroke-width:3}
+.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:330px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#27445a,#101d2b 72%);border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.anatomy-figure{background:radial-gradient(ellipse at 50% 42%,#304d61 0,#172a3b 58%,#0c1724 100%)}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#ffd17d;stroke:#173247;stroke-width:3}
 @media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:300px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
 @media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#f5f7f9!important;height:250px!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#222;stroke:#fff}}
 
@@ -83,36 +83,70 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="anatomy-grid">
   <article class="anatomy-card">
    <div class="anatomy-heading"><b>نمای پشت</b><span>ارتفاع نقاط از سطح زمین</span></div>
-   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="نمای آناتومیک پشت بدن">
-    <defs><linearGradient id="skinB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d4b9"/><stop offset=".5" stop-color="#d9aa8d"/><stop offset="1" stop-color="#a97968"/></linearGradient></defs>
-    <ellipse cx="180" cy="590" rx="82" ry="9" fill="#000" opacity=".22"/>
-    <g fill="url(#skinB)" stroke="#e9c2a7" stroke-width="1.5" stroke-linejoin="round">
-     <path d="M153 28Q180 10 207 28Q226 48 217 83Q211 111 193 121L194 143Q180 151 166 143L167 121Q149 111 143 83Q134 48 153 28Z"/>
-     <path d="M165 137Q144 132 124 145Q104 153 96 176L73 250Q69 267 82 271Q95 275 101 257L124 199L119 286Q117 315 132 345L139 374L221 374L228 345Q243 315 241 286L236 199L259 257Q265 275 278 271Q291 267 287 250L264 176Q256 153 236 145Q216 132 195 137Q188 148 180 148Q172 148 165 137Z"/>
-     <path d="M132 349Q180 370 228 349L222 398Q207 414 180 414Q153 414 138 398Z"/>
-     <path d="M139 391Q159 403 180 403Q201 403 221 391L214 474L207 550Q204 565 191 565Q178 565 177 550L170 469L163 550Q162 565 149 565Q136 565 133 550L126 474Z"/>
-     <path d="M137 548Q128 561 121 574Q117 584 130 587L164 587Q173 583 169 572L163 551Z"/><path d="M197 551L191 572Q187 583 196 587L230 587Q243 584 239 574Q232 561 223 548Z"/>
-    </g>
-    <g fill="none" stroke="#875f54" stroke-width="2" opacity=".48" stroke-linecap="round"><path d="M180 150V361M126 173Q146 184 151 214M234 173Q214 184 209 214M143 285Q180 299 217 285M141 385Q180 402 219 385M153 425Q164 459 160 493M207 425Q196 459 200 493"/></g>
-    <path d="M180 18V594" stroke="#56d1df" stroke-dasharray="5 7" opacity=".32"/><g id="backPointDots"></g>
-   </svg></div>
+   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="شماتیک آناتومیک نمای پشت بدن">
+<defs>
+ <linearGradient id="bodyBack" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#b98270"/><stop offset=".22" stop-color="#e7bda2"/><stop offset=".5" stop-color="#f1cfb6"/><stop offset=".78" stop-color="#dcae94"/><stop offset="1" stop-color="#986858"/></linearGradient>
+ <linearGradient id="limbBack" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#a97767"/><stop offset=".35" stop-color="#e9bea3"/><stop offset=".68" stop-color="#f0cbb1"/><stop offset="1" stop-color="#a97867"/></linearGradient>
+ <radialGradient id="torsoBack"><stop stop-color="#f4d4bd"/><stop offset=".72" stop-color="#d8a88e"/><stop offset="1" stop-color="#a97868"/></radialGradient>
+ <filter id="softBack"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="180" cy="594" rx="92" ry="10" fill="#000" opacity=".28" filter="url(#softBack)"/>
+<g stroke="#9b6d5e" stroke-width="1.2" stroke-linejoin="round">
+ <!-- legs -->
+ <path fill="url(#limbBack)" d="M137 352Q151 365 178 366Q184 400 174 437Q169 472 165 514L160 560Q159 574 148 576Q135 577 132 563L125 514Q119 474 121 438Q119 400 127 370Z"/>
+ <path fill="url(#limbBack)" d="M183 366Q210 365 223 352L233 370Q241 400 239 438Q241 474 235 514L228 563Q225 577 212 576Q201 574 200 560L195 514Q191 472 186 437Q176 400 183 366Z"/>
+ <!-- feet -->
+ <path fill="url(#limbBack)" d="M134 555Q128 571 119 582Q115 593 129 596L161 596Q173 592 165 578L160 560Z"/>
+ <path fill="url(#limbBack)" d="M200 560L195 578Q187 592 199 596L231 596Q245 593 241 582Q232 571 226 555Z"/>
+ <!-- arms -->
+ <path fill="url(#limbBack)" d="M127 151Q111 156 104 180L78 249Q72 265 82 274Q94 282 101 264L130 207L141 170Z"/>
+ <path fill="url(#limbBack)" d="M233 151Q249 156 256 180L282 249Q288 265 278 274Q266 282 259 264L230 207L219 170Z"/>
+ <!-- torso and neck -->
+ <path fill="url(#torsoBack)" d="M163 119L163 143Q143 139 124 151Q109 162 111 190L126 267Q119 302 131 335L137 373Q158 389 180 389Q202 389 223 373L229 335Q241 302 234 267L249 190Q251 162 236 151Q217 139 197 143L197 119Z"/>
+ <path fill="url(#bodyBack)" d="M153 35Q180 13 207 35Q225 53 216 86Q210 111 194 121L197 145Q180 154 163 145L166 121Q150 111 144 86Q135 53 153 35Z"/>
+</g>
+<!-- subtle anatomical landmarks -->
+<g fill="none" stroke="#986b5d" stroke-linecap="round" opacity=".42">
+ <path stroke-width="2.4" d="M180 151V363M128 170Q151 181 155 211M232 170Q209 181 205 211"/>
+ <path stroke-width="2" d="M141 222Q180 240 219 222M136 285Q180 301 224 285M139 350Q180 372 221 350"/>
+ <path stroke-width="1.8" d="M151 391Q180 406 209 391M145 414Q160 447 155 481M215 414Q200 447 205 481"/>
+ <path stroke-width="1.5" d="M147 169Q160 181 165 198M213 169Q200 181 195 198"/>
+</g>
+<path d="M180 17V594" stroke="#63d6e4" stroke-dasharray="4 8" opacity=".28"/><g id="backPointDots"></g>
+</svg></div>
    <div class="point-list" id="backPointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
   <article class="anatomy-card">
    <div class="anatomy-heading"><b>نمای پهلو</b><span>ارتفاع نقاط از سطح زمین</span></div>
-   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="نمای آناتومیک پهلوی بدن">
-    <defs><linearGradient id="skinS" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4d4b9"/><stop offset=".52" stop-color="#d9aa8d"/><stop offset="1" stop-color="#a97968"/></linearGradient></defs>
-    <ellipse cx="180" cy="590" rx="75" ry="9" fill="#000" opacity=".22"/>
-    <g fill="url(#skinS)" stroke="#e9c2a7" stroke-width="1.5" stroke-linejoin="round">
-     <path d="M177 29Q205 15 226 39Q239 58 229 88Q221 112 204 121L203 143L179 147L174 123Q155 111 153 83Q150 48 177 29Z"/>
-     <path d="M178 137Q155 134 143 151Q132 168 137 207L130 275Q125 307 145 343L154 377L222 377L218 343Q233 315 225 278L230 211Q239 173 218 148Q201 132 178 137Z"/>
-     <path d="M151 359Q185 373 222 357L219 408Q208 423 181 421Q158 418 147 400Z"/>
-     <path d="M153 399Q181 409 216 394L210 480L198 550Q196 566 182 566Q168 566 168 550L164 475L157 550Q155 566 142 566Q129 565 132 548L140 475Z"/>
-     <path d="M132 548Q122 565 119 578Q119 587 132 588L162 588Q173 585 166 573L157 551Z"/>
-    </g>
-    <g fill="none" stroke="#875f54" stroke-width="2" opacity=".5" stroke-linecap="round"><path d="M190 146Q171 183 175 224Q181 268 164 299M144 174Q160 188 169 217M148 358Q181 374 218 358M161 423Q174 455 166 489"/></g>
-    <path d="M180 18V594" stroke="#56d1df" stroke-dasharray="5 7" opacity=".32"/><g id="sidePointDots"></g>
-   </svg></div>
+   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="شماتیک آناتومیک نمای پهلوی بدن">
+<defs>
+ <linearGradient id="bodySide" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#a97868"/><stop offset=".32" stop-color="#e8bda2"/><stop offset=".65" stop-color="#f0cdb4"/><stop offset="1" stop-color="#a47464"/></linearGradient>
+ <linearGradient id="limbSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#9c6d5e"/><stop offset=".42" stop-color="#e8b99d"/><stop offset=".78" stop-color="#efcbb1"/><stop offset="1" stop-color="#9d6d5e"/></linearGradient>
+ <filter id="softSide"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<ellipse cx="181" cy="594" rx="86" ry="10" fill="#000" opacity=".28" filter="url(#softSide)"/>
+<g stroke="#996b5b" stroke-width="1.2" stroke-linejoin="round">
+ <!-- far arm -->
+ <path fill="#b98976" opacity=".8" d="M192 155Q214 160 220 188L239 251Q244 267 233 274Q222 280 216 261L195 208Z"/>
+ <!-- legs in profile -->
+ <path fill="url(#limbSide)" d="M151 365Q176 373 211 358L219 387Q217 420 205 450L195 506L190 560Q188 576 175 577Q162 576 162 560L160 510Q151 470 143 442Q132 407 137 382Z"/>
+ <path fill="url(#limbSide)" d="M173 385Q196 391 214 377Q226 407 223 438L219 489L225 558Q226 575 213 578Q199 580 195 562L181 510Q169 470 161 439Q154 412 160 393Z" opacity=".88"/>
+ <path fill="url(#limbSide)" d="M163 554Q154 572 148 584Q146 596 160 597L187 597Q198 593 188 578L184 557Z"/>
+ <path fill="url(#limbSide)" d="M197 554Q196 573 192 585Q193 597 207 597L235 596Q247 592 236 581L220 555Z" opacity=".9"/>
+ <!-- near arm -->
+ <path fill="url(#limbSide)" d="M144 151Q126 162 127 190L125 247Q124 266 136 272Q149 276 152 258L160 202L165 169Z"/>
+ <!-- torso -->
+ <path fill="url(#bodySide)" d="M171 123Q149 130 143 155Q135 181 145 215Q151 245 140 277Q132 310 147 345L151 378Q181 394 216 372L219 341Q232 310 223 279Q216 247 224 215Q234 177 215 148Q201 128 184 125Z"/>
+ <!-- head and neck profile -->
+ <path fill="url(#bodySide)" d="M178 31Q204 15 226 38Q243 57 231 83L222 96Q215 108 203 116L204 145Q191 153 175 145L176 122Q157 111 151 88Q144 57 160 40Q167 33 178 31Z"/>
+ <path fill="#c28f79" d="M226 67Q241 72 236 83Q232 91 220 89" opacity=".8"/>
+</g>
+<g fill="none" stroke="#986b5d" stroke-width="2" opacity=".42" stroke-linecap="round">
+ <path d="M181 150Q164 188 172 224Q180 261 163 298M148 173Q163 189 169 213M151 353Q183 378 218 355M163 404Q180 433 174 468"/>
+ <path d="M190 147Q211 180 205 213M151 285Q180 302 218 285"/>
+</g>
+<path d="M180 17V594" stroke="#63d6e4" stroke-dasharray="4 8" opacity=".28"/><g id="sidePointDots"></g>
+</svg></div>
    <div class="point-list" id="sidePointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
  </div>
