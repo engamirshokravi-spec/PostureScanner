@@ -1,0 +1,12 @@
+{
+  "appId": "com.engamir.posturescanner",
+  "appName": "PostureScanner",
+  "webDir": "www",
+  "server": {
+    "url": "https://engamirshokravi-spec.github.io/PostureScanner/posture.html",
+    "cleartext": false,
+    "allowNavigation": [
+      "engamirshokravi-spec.github.io"
+    ]
+  }
+}
