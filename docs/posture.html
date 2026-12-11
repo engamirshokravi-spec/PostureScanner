@@ -60,7 +60,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="gender">جنسیت:</label><select id="gender" required><option value="">انتخاب کنید</option><option value="female">زن</option><option value="male">مرد</option></select>
 <label for="age">سن (سال):</label><input id="age" type="number" min="18" max="100" step="1" placeholder="مثلاً 32" style="width:90px" required>
 <label for="heightCm">قد (سانتی‌متر):</label><input id="heightCm" type="number" min="80" max="230" step="1" placeholder="مثلاً 175" style="width:110px" required>
-<label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required>
+<label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required><label for="activity">سطح فعالیت:</label><select id="activity"><option value="1.2">کم‌تحرک</option><option value="1.375">فعالیت سبک</option><option value="1.55">فعالیت متوسط</option><option value="1.725">فعالیت زیاد</option><option value="1.9">فعالیت بسیار زیاد</option></select>
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <label for="view">نوع نما:</label><select id="view"><option value="back">پشت</option><option value="side">پهلو</option></select>
@@ -95,7 +95,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  </div>
 </div>
 <h3 class="section-subtitle">موارد مشاهده‌شده</h3>
-<div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div>
+<div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div><h3 class="section-subtitle">پیشنهادهای قابل اجرا</h3><div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
 <div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش</button><button class="btn primary" id="pdfReport">ذخیره گزارش PDF</button></div>
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
@@ -119,7 +119,7 @@ function setBodySchematic(gender){
  back.innerHTML='<path d="'+backPath+'" fill="'+fill+'" stroke="#f0d7c6" stroke-width="2"/><path d="M180 112 C170 160 174 205 180 248 C174 292 168 329 180 365 M180 112 C190 160 186 205 180 248 C186 292 192 329 180 365" fill="none" stroke="#674b42" stroke-opacity=".48" stroke-width="2"/><path d="M126 146 Q180 177 234 146 M132 300 Q180 329 228 300 M140 374 Q180 390 220 374" fill="none" stroke="#674b42" stroke-opacity=".4" stroke-width="2"/>';
  side.innerHTML='<path d="'+sidePath+'" fill="'+sf+'" stroke="#f0d7c6" stroke-width="2"/><path d="M178 140 Q202 180 192 220 Q184 250 197 279 Q207 309 194 347 Q184 382 194 418" fill="none" stroke="#674b42" stroke-opacity=".48" stroke-width="2"/><path d="M157 224 Q181 241 211 229 M158 375 Q184 390 213 377" fill="none" stroke="#674b42" stroke-opacity=".35" stroke-width="2"/>';
 }
-const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings');
+const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recommendationsEl=$('recommendations');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
  if(poseLandmarker)return poseLandmarker;
@@ -195,17 +195,17 @@ $('analyze').onclick=async()=>{
  const selected=['back','side'].filter(v=>images[v]);
  if(!selected.length){$('status').textContent='ابتدا عکس نمای پشت و/یا پهلو را انتخاب کنید.';return}
  if(selected.length<2){$('status').textContent='فعلاً فقط یک نما انتخاب شده است. برای تحلیل ترکیبی، عکس نمای دیگر را هم اضافه کنید.';return}
- const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value);
+ const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value),activityFactor=Number($('activity').value||1.2);
  if(!gender){$('status').textContent='جنسیت را انتخاب کنید.';return}
  if(!Number.isInteger(age)||age<18||age>100){$('status').textContent='برای این محاسبات بزرگسالان، سن را بین ۱۸ تا ۱۰۰ سال وارد کنید.';return}
  if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
  if(!Number.isFinite(weightKg)||weightKg<2||weightKg>300){$('status').textContent='وزن را بین ۲ تا ۳۰۰ کیلوگرم وارد کنید.';return}
  try{
   const detector=await loadPose(),bmi=weightKg/Math.pow(heightCm/100,2);
-  const bmr=10*weightKg+6.25*heightCm-5*age+(gender==='male'?5:-161);
+  const bmr=10*weightKg+6.25*heightCm-5*age+(gender==='male'?5:-161),tdee=bmr*activityFactor;
   const minWeight=18.5*Math.pow(heightCm/100,2),maxWeight=24.9*Math.pow(heightCm/100,2);
   setBodySchematic(gender);
-  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div>';
+  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>';
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
   let combined='گزارش ارزیابی وضعیت بدن\n';
@@ -275,7 +275,18 @@ $('analyze').onclick=async()=>{
 
   }
   if(!allMetrics.length)throw new Error('در هیچ‌یک از دو عکس نقاط کافی شناسایی نشد.');
-  if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
+  if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');
+  const recommendations=[];
+  if(bmi<18.5)recommendations.push('BMI پایین‌تر از محدوده مرجع است؛ علت را بررسی کنید و برای افزایش وزن تدریجی با متخصص تغذیه یا پزشک مشورت کنید.');
+  else if(bmi>=25)recommendations.push('BMI بالاتر از محدوده مرجع است؛ اگر کاهش وزن لازم باشد، کاهش تدریجی و پایدار همراه با تغذیه متعادل و فعالیت منظم را هدف بگیرید.');
+  else recommendations.push('BMI در محدوده مرجع بزرگسالان است؛ حفظ عادت‌های غذایی متعادل و فعالیت منظم مناسب‌تر از رژیم سخت است.');
+  recommendations.push('BMR انرژی پایه در استراحت است؛ TDEE برآورد مصرف روزانه با ضریب فعالیت انتخابی است و مقدار دقیق آزمایشگاهی نیست.');
+  recommendations.push('در صورت نداشتن منع پزشکی، به‌تدریج به حدود ۱۵۰ دقیقه فعالیت هوازی متوسط در هفته و تمرین قدرتی دست‌کم ۲ روز در هفته برسید.');
+  if(findings.some(x=>x.includes('اختلاف ارتفاع دیده می‌شود')||x.includes('انحراف ظاهری')||x.includes('جلوآمدگی یا عقب‌رفتگی احتمالی')||x.includes('عدم تقارن احتمالی'))) recommendations.push('به‌دلیل عدم تقارن یا انحراف احتمالی، عکس استاندارد را تکرار کنید؛ اگر همراه درد یا محدودیت حرکت است، ارزیابی حضوری پزشک یا فیزیوتراپیست لازم است.');
+  if(findings.some(x=>x.includes('پای پرانتزی'))) recommendations.push('غربالگری پای پرانتزی از عکس معمولی قطعی نیست؛ برای سنجش بهتر، عکس روبه‌رو با زانوهای صاف و قوزک‌های داخلی نزدیک به هم و در صورت نگرانی معاینه حضوری لازم است.');
+  recommendations.push('برای پاسچر بهتر، هر ۳۰ تا ۶۰ دقیقه وقفه حرکتی کوتاه داشته باشید و تمرین‌های ملایم تقویت تنه و پشت را بدون ایجاد درد انجام دهید.');
+  recommendationsEl.innerHTML=recommendations.map(x=>'<div class="finding neutral">'+x+'</div>').join('');
+  combined+='\\n\\nپیشنهادهای قابل اجرا:\\n'+recommendations.map(x=>'• '+x).join('\\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
   $('status').textContent='تحلیل دو نما انجام شد و نتایج در یک گزارش ترکیب شدند.';
