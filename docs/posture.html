@@ -36,9 +36,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
 }
 
-.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:330px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#27445a,#101d2b 72%);border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.anatomy-figure{background:radial-gradient(ellipse at 50% 42%,#304d61 0,#172a3b 58%,#0c1724 100%)}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
-@media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:300px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
-@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#f5f7f9!important;height:250px!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
+.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:300px;display:flex;justify-content:center;align-items:center;background:linear-gradient(180deg,#0b1724,#101d2b);border:1px solid #263c52;border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
+@media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:250px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
+@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
 
 </style>
 </head>
@@ -83,72 +83,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="anatomy-grid">
   <article class="anatomy-card">
    <div class="anatomy-heading"><b>نمای پشت</b><span>ارتفاع نقاط از سطح زمین</span></div>
-   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="شماتیک آناتومیک نمای پشت بدن"><defs>
- <linearGradient id="bodyBack" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#986b5c"/><stop offset=".18" stop-color="#d9a88f"/><stop offset=".48" stop-color="#f1cdb5"/><stop offset=".78" stop-color="#d7a58c"/><stop offset="1" stop-color="#946554"/></linearGradient>
- <linearGradient id="limbBack" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#946454"/><stop offset=".3" stop-color="#d9a78e"/><stop offset=".52" stop-color="#f0c8ad"/><stop offset=".78" stop-color="#d3a087"/><stop offset="1" stop-color="#946454"/></linearGradient>
- <radialGradient id="torsoBack"><stop stop-color="#f3d1b9"/><stop offset=".66" stop-color="#d9a88e"/><stop offset="1" stop-color="#a57564"/></radialGradient>
- <filter id="softBack"><feGaussianBlur stdDeviation="5"/></filter>
-</defs>
-<ellipse cx="180" cy="594" rx="92" ry="9" fill="#000" opacity=".25" filter="url(#softBack)"/>
-<!-- Anatomical posterior silhouette: continuous, proportioned adult body -->
-<g stroke="#956858" stroke-width="1.1" stroke-linejoin="round">
- <path fill="url(#limbBack)" d="M132 150 C119 151 111 162 106 178 L91 221 C86 237 78 254 79 265 C80 276 90 282 98 274 C105 266 111 246 119 229 L139 190 C145 177 145 162 132 150Z"/>
- <path fill="url(#limbBack)" d="M228 150 C241 151 249 162 254 178 L269 221 C274 237 282 254 281 265 C280 276 270 282 262 274 C255 266 249 246 241 229 L221 190 C215 177 215 162 228 150Z"/>
- <path fill="url(#limbBack)" d="M139 354 C151 363 165 368 179 369 C181 392 177 414 172 439 C168 460 165 484 164 509 L161 559 C160 573 154 581 144 579 C134 577 130 566 129 552 L122 508 C118 478 118 452 120 429 C121 405 124 380 139 354Z"/>
- <path fill="url(#limbBack)" d="M221 354 C209 363 195 368 181 369 C179 392 183 414 188 439 C192 460 195 484 196 509 L199 559 C200 573 206 581 216 579 C226 577 230 566 231 552 L238 508 C242 478 242 452 240 429 C239 405 236 380 221 354Z"/>
- <path fill="url(#limbBack)" d="M131 550 C126 567 116 578 112 587 C110 594 117 598 130 598 L157 598 C168 597 170 591 164 581 L158 558Z"/>
- <path fill="url(#limbBack)" d="M202 558 L196 581 C190 591 192 597 203 598 L230 598 C243 598 250 594 248 587 C244 578 234 567 229 550Z"/>
- <path fill="url(#torsoBack)" d="M163 116 C157 128 143 132 128 141 C112 151 107 165 111 190 L121 244 C124 264 120 286 124 309 C127 332 131 353 137 371 C149 384 164 391 180 392 C196 391 211 384 223 371 C229 353 233 332 236 309 C240 286 236 264 239 244 L249 190 C253 165 248 151 232 141 C217 132 203 128 197 116 L197 143 C190 150 170 150 163 143Z"/>
- <path fill="url(#bodyBack)" d="M153 34 C161 21 171 16 180 16 C189 16 199 21 207 34 C219 48 220 68 215 88 C211 105 202 116 194 122 L197 145 C190 152 170 152 163 145 L166 122 C158 116 149 105 145 88 C140 68 141 48 153 34Z"/>
-</g>
-<g fill="none" stroke="#986b5c" stroke-linecap="round" opacity=".48">
- <path stroke-width="2.1" d="M180 151 C179 190 181 230 180 270 C179 310 181 348 180 374"/>
- <path stroke-width="2.1" d="M128 158 C145 163 157 178 161 197 C165 214 157 232 147 244 M232 158 C215 163 203 178 199 197 C195 214 203 232 213 244"/>
- <path stroke-width="1.8" d="M128 190 C145 203 158 213 160 235 M232 190 C215 203 202 213 200 235"/>
- <path stroke-width="1.8" d="M135 267 C151 278 164 282 180 282 C196 282 209 278 225 267"/>
- <path stroke-width="2" d="M137 326 C151 339 164 345 180 346 C196 345 209 339 223 326"/>
- <path stroke-width="1.7" d="M145 375 C157 389 167 396 180 399 C193 396 203 389 215 375"/>
- <path stroke-width="1.8" d="M145 402 C151 427 151 450 146 474 M215 402 C209 427 209 450 214 474"/>
- <path stroke-width="2" d="M127 444 C139 455 150 459 164 458 M233 444 C221 455 210 459 196 458"/>
- <path stroke-width="1.6" d="M132 510 C143 517 153 518 164 515 M228 510 C217 517 207 518 196 515"/>
- <path stroke-width="1.5" d="M157 126 Q180 134 203 126"/>
-</g>
-<g class="measure-guides" fill="none" stroke="#59e0a3" stroke-width="2" opacity=".78"><path d="M180 18V594" stroke-dasharray="5 8"/><path d="M92 153H268M105 285H255M112 365H248M120 475H240" stroke-dasharray="5 6"/><path d="M92 153V365M86 153H98M86 365H98M268 153V365M262 153H274M262 365H274"/></g><g id="backPointDots"></g></svg></div>
+   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="خطوط اندازه‌گیری نمای پشت"><g id="backLines" fill="none" stroke="#59e0a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g><g id="backPointDots"></g></svg></div>
    <div class="point-list" id="backPointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
   <article class="anatomy-card">
    <div class="anatomy-heading"><b>نمای پهلو</b><span>ارتفاع نقاط از سطح زمین</span></div>
-   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="شماتیک آناتومیک نمای پهلوی بدن"><defs>
- <linearGradient id="bodySide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#986957"/><stop offset=".28" stop-color="#d9a88e"/><stop offset=".58" stop-color="#f0c9ae"/><stop offset=".84" stop-color="#d3a087"/><stop offset="1" stop-color="#956656"/></linearGradient>
- <linearGradient id="limbSide" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#956555"/><stop offset=".36" stop-color="#d9a88e"/><stop offset=".65" stop-color="#efc8ae"/><stop offset="1" stop-color="#986957"/></linearGradient>
- <filter id="softSide"><feGaussianBlur stdDeviation="5"/></filter>
-</defs>
-<ellipse cx="181" cy="594" rx="86" ry="9" fill="#000" opacity=".24" filter="url(#softSide)"/>
-<!-- Anatomical lateral silhouette, facing right -->
-<g stroke="#956858" stroke-width="1.1" stroke-linejoin="round">
- <path fill="#b98772" opacity=".88" d="M188 150 C204 153 215 168 220 188 L237 238 C243 254 248 266 242 275 C236 283 225 278 220 265 L201 222 L185 184Z"/>
- <path fill="url(#limbSide)" d="M145 354 C161 365 190 370 215 357 C224 379 224 405 216 431 C210 453 202 477 199 504 L196 558 C195 573 188 581 178 579 C168 578 164 568 164 553 L161 507 C156 478 145 454 137 431 C128 404 130 378 145 354Z"/>
- <path fill="url(#limbSide)" opacity=".94" d="M160 383 C178 390 200 389 216 376 C226 397 226 422 220 446 C214 470 214 490 220 516 L228 559 C231 574 225 582 214 582 C203 582 197 573 194 558 L181 511 C173 481 160 453 153 428 C147 409 148 394 160 383Z"/>
- <path fill="url(#limbSide)" d="M164 550 C158 569 150 580 147 588 C145 595 153 599 165 599 L187 599 C198 598 200 592 193 581 L184 555Z"/>
- <path fill="url(#limbSide)" d="M198 552 C198 570 193 582 193 590 C194 597 203 599 216 599 L239 598 C250 596 249 590 240 580 L221 552Z" opacity=".95"/>
- <path fill="url(#limbSide)" d="M145 149 C131 156 126 170 126 189 L124 236 C123 255 122 268 132 275 C142 281 151 271 153 257 L161 211 L166 170Z"/>
- <path fill="url(#bodySide)" d="M171 121 C153 128 142 143 139 162 C135 184 145 210 150 231 C155 251 146 268 140 287 C132 313 139 342 149 366 C159 382 184 393 207 379 C220 370 226 350 224 330 C222 309 216 293 219 274 C222 250 232 228 230 205 C229 178 222 151 209 137 C198 126 185 122 171 121Z"/>
- <path fill="url(#bodySide)" d="M177 32 C190 20 208 19 222 32 C238 46 240 65 233 82 C229 94 219 105 208 113 L207 144 C199 151 183 151 174 143 L176 121 C160 111 151 96 149 77 C147 56 157 39 177 32Z"/>
- <path fill="#d3a087" d="M229 65 C241 68 247 75 244 83 C241 91 232 91 222 88Z" opacity=".85"/>
-</g>
-<g fill="none" stroke="#986b5c" stroke-linecap="round" opacity=".48">
- <path stroke-width="2" d="M181 148 C169 176 167 204 174 228 C181 254 174 277 163 299"/>
- <path stroke-width="1.8" d="M151 171 C165 183 171 198 173 215"/>
- <path stroke-width="1.8" d="M151 245 C169 258 190 259 218 246"/>
- <path stroke-width="2" d="M143 326 C165 342 192 350 222 335"/>
- <path stroke-width="1.8" d="M151 365 C172 379 197 383 215 368"/>
- <path stroke-width="1.8" d="M162 400 C178 422 183 447 178 471"/>
- <path stroke-width="1.7" d="M188 396 C202 421 207 444 202 468"/>
- <path stroke-width="1.7" d="M157 493 C173 501 189 502 205 495"/>
- <path stroke-width="1.5" d="M173 121 Q190 128 207 117"/>
- <path stroke-width="1.4" d="M217 47 Q231 63 222 82"/>
-</g>
-<g class="measure-guides" fill="none" stroke="#59e0a3" stroke-width="2" opacity=".78"><path d="M180 18V594" stroke-dasharray="5 8"/><path d="M112 145H252M112 285H245M118 378H242M128 475H232" stroke-dasharray="5 6"/><path d="M258 145V378M252 145H264M252 378H264"/></g><g id="sidePointDots"></g></svg></div>
+   <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="خطوط اندازه‌گیری نمای پهلو"><g id="sideLines" fill="none" stroke="#59e0a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g><g id="sidePointDots"></g></svg></div>
    <div class="point-list" id="sidePointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
  </div>
@@ -199,14 +139,26 @@ $('camBtn').onclick=async()=>{
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
 $('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=c.toDataURL('image/jpeg',.85);el.style.display='block';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
-$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
+$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function drawPointReport(p,view,im,cmPerPx,floorY){
  const back=view==='back',dots=$(back?'backPointDots':'sidePointDots'),list=$(back?'backPointLabels':'sidePointLabels');
  const defs=back?[['leftShoulder','شانه چپ'],['rightShoulder','شانه راست'],['leftHip','لگن چپ'],['rightHip','لگن راست'],['leftKnee','زانو چپ'],['rightKnee','زانو راست'],['leftAnkle','مچ پای چپ'],['rightAnkle','مچ پای راست']]:[['leftEar','گوش'],['leftShoulder','شانه'],['leftHip','لگن'],['leftKnee','زانو'],['leftAnkle','مچ پا']];
  const rows=[];dots.innerHTML='';
+ const ns='http://www.w3.org/2000/svg',lineLayer=$(back?'backLines':'sideLines');lineLayer.innerHTML='';
+ const xy=k=>p[k]?{x:Math.max(12,Math.min(348,p[k].x*360)),y:Math.max(18,Math.min(600,p[k].y*620))}:null;
+ const drawLine=(a,b,w=3)=>{if(!a||!b)return;const l=document.createElementNS(ns,'line');l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);l.setAttribute('stroke-width',w);lineLayer.appendChild(l)};
+ if(back){
+  [['leftShoulder','rightShoulder'],['leftHip','rightHip'],['leftKnee','rightKnee'],['leftAnkle','rightAnkle']].forEach(pair=>drawLine(xy(pair[0]),xy(pair[1]),3));
+  const top=xy('leftShoulder'),topR=xy('rightShoulder'),bottom=xy('leftAnkle'),bottomR=xy('rightAnkle');
+  if(top&&topR&&bottom&&bottomR){const x1=(top.x+topR.x)/2,x2=(bottom.x+bottomR.x)/2;drawLine({x:x1,y:Math.min(top.y,topR.y)-22},{x:x2,y:Math.max(bottom.y,bottomR.y)+10},2);}
+ }else{
+  const chain=['leftEar','leftShoulder','leftHip','leftKnee','leftAnkle'].map(xy).filter(Boolean);
+  for(let i=1;i<chain.length;i++)drawLine(chain[i-1],chain[i],3);
+  if(chain.length>1)drawLine({x:chain[0].x-24,y:chain[0].y},{x:chain[chain.length-1].x-24,y:chain[chain.length-1].y},1.5);
+ }
  defs.forEach(([key,label])=>{const q=p[key];if(!q)return;const h=Math.max(0,(floorY-q.y)*im.naturalHeight*cmPerPx);rows.push({label,h});
-  const ns='http://www.w3.org/2000/svg',c=document.createElementNS(ns,'circle');c.setAttribute('cx',Math.max(12,Math.min(348,q.x*360)));c.setAttribute('cy',Math.max(18,Math.min(600,q.y*620)));c.setAttribute('r','5.5');c.setAttribute('class','point-dot');dots.appendChild(c);
+  const c=document.createElementNS(ns,'circle');c.setAttribute('cx',Math.max(12,Math.min(348,q.x*360)));c.setAttribute('cy',Math.max(18,Math.min(600,q.y*620)));c.setAttribute('r','5.5');c.setAttribute('class','point-dot');dots.appendChild(c);
   const t=document.createElementNS(ns,'text');t.setAttribute('x',Math.max(12,Math.min(348,q.x*360))+(q.x>.5?-9:9));t.setAttribute('y',Math.max(18,Math.min(600,q.y*620))-9);t.setAttribute('text-anchor',q.x>.5?'end':'start');t.setAttribute('fill','#fff1d2');t.setAttribute('font-size','10');t.setAttribute('font-weight','bold');t.textContent=h.toFixed(1)+' cm';dots.appendChild(t);
  });
  list.innerHTML=rows.length?rows.map(r=>'<div class="point-row"><span>'+r.label+'</span><strong>'+r.h.toFixed(1)+' cm</strong></div>').join(''):'<div class="point-empty">نقاط کافی در این نما شناسایی نشد.</div>';
