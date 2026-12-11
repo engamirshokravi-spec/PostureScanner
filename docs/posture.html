@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <label for="gender">جنسیت:</label><select id="gender" required><option value="">انتخاب کنید</option><option value="female">زن</option><option value="male">مرد</option></select>
-<label for="age">سن (سال):</label><input id="age" type="number" min="2" max="110" step="1" placeholder="مثلاً 32" style="width:90px" required>
+<label for="age">سن (سال):</label><input id="age" type="number" min="18" max="100" step="1" placeholder="مثلاً 32" style="width:90px" required>
 <label for="heightCm">قد (سانتی‌متر):</label><input id="heightCm" type="number" min="80" max="230" step="1" placeholder="مثلاً 175" style="width:110px" required>
 <label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required>
 </div>
@@ -197,7 +197,7 @@ $('analyze').onclick=async()=>{
  if(selected.length<2){$('status').textContent='فعلاً فقط یک نما انتخاب شده است. برای تحلیل ترکیبی، عکس نمای دیگر را هم اضافه کنید.';return}
  const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value);
  if(!gender){$('status').textContent='جنسیت را انتخاب کنید.';return}
- if(!Number.isInteger(age)||age<2||age>110){$('status').textContent='سن را بین ۲ تا ۱۱۰ سال وارد کنید.';return}
+ if(!Number.isInteger(age)||age<18||age>100){$('status').textContent='برای این محاسبات بزرگسالان، سن را بین ۱۸ تا ۱۰۰ سال وارد کنید.';return}
  if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
  if(!Number.isFinite(weightKg)||weightKg<2||weightKg>300){$('status').textContent='وزن را بین ۲ تا ۳۰۰ کیلوگرم وارد کنید.';return}
  try{
