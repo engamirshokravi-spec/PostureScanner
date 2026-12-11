@@ -8,6 +8,9 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.7}
 header{padding:22px 16px 16px;background:linear-gradient(130deg,#162b42,#101827);border-bottom:1px solid var(--line)}
 h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.profile-grid label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.report-sheet{background:#fff;color:#172334;border-radius:14px;padding:20px;font-family:Tahoma,Arial,sans-serif;direction:rtl}.report-head{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:2px solid #dbe4ef;padding-bottom:12px;margin-bottom:14px}.report-head h3{margin:0;font-size:20px;color:#15324b}.report-sub{font-size:11px;color:#64748b}.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.report-kpi{border:1px solid #dce5ef;border-radius:10px;padding:9px;background:#f7fafc}.report-kpi b{display:block;font-size:18px;color:#087e91;direction:ltr;text-align:right}.report-kpi span{font-size:11px;color:#526174}.report-figure{width:100%;max-width:250px;height:300px;display:block;margin:auto;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0}.report-section{margin-top:14px;padding-top:10px;border-top:1px solid #dce5ef}.report-section h4{margin:0 0 7px;color:#15324b}.report-warning{background:#fff7ed;border:1px solid #fed7aa;border-radius:9px;padding:9px;font-size:11px;color:#9a3412}
+@media print{@page{size:A4;margin:12mm}html,body{background:#fff!important;color:#111!important;color-scheme:light!important}header,footer,main>section:not(#reportSection),#reportSection .actions,#reportSection>p{display:none!important}main{display:block!important;padding:0!important;max-width:none!important}#reportSection{display:block!important;background:#fff!important;border:0!important;padding:0!important}#report{color:#111!important}.report-sheet{padding:0!important;border-radius:0!important}.report-section,.report-grid,.report-head{break-inside:avoid}}
 main{max-width:900px;margin:auto;padding:14px;display:grid;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
 h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #3a526d;background:#20334a;color:white;border-radius:11px;padding:10px 13px;font:inherit;font-size:13px;cursor:pointer}.btn.primary{background:#087e91;border-color:#159caf}.btn.warn{background:#543a25;border-color:#79532d}
@@ -38,6 +41,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <body>
 <header><h1>PostureScanner</h1><p>ابزار بررسی ظاهری راستای بدن · نسخه آزمایشی مرورگر</p></header>
 <main>
+<section class="card" id="profileSection"><h2>اطلاعات فرد برای گزارش</h2><div class="profile-grid">
+<label>جنسیت<select id="sex"><option value="male">مرد</option><option value="female">زن</option></select></label>
+<label>سن (سال)<input id="age" type="number" min="18" max="100" placeholder="مثلاً ۳۰"></label>
+<label>قد (سانتی‌متر)<input id="height" type="number" min="100" max="230" step="0.1" placeholder="مثلاً ۱۷۵"></label>
+<label>وزن (کیلوگرم)<input id="weight" type="number" min="25" max="300" step="0.1" placeholder="مثلاً ۷۵"></label></div><p class="muted">جنسیت برای انتخاب تصویر شماتیک و فرمول تخمینی متابولیسم پایه استفاده می‌شود.</p></section>
 <section class="card">
 <h2>۱) انتخاب تصویر و نما</h2>
 <p class="muted">برای اندازه‌گیری بهتر، تمام بدن از سر تا پا دیده شود؛ دوربین ثابت، روبه‌روی بدن و بدون زاویه باشد. لباس جذب و نور یکنواخت دقت تخمین را بهتر می‌کند.</p>
@@ -63,7 +71,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <section class="card"><h2>۳) نمای شماتیک تحلیل</h2><canvas id="diagram" width="520" height="620" aria-label="نمای شماتیک وضعیت بدن"></canvas><p class="muted">این تصویر شماتیک از نقاط تخمینی بدن ساخته می‌شود و عکس واقعی فرد در آن نمایش داده نمی‌شود.</p></section>
 <section class="card"><h2>۴) اندازه‌گیری‌های ظاهری</h2><div class="grid" id="metrics"><div class="metric"><span>وضعیت</span><b>—</b></div></div></section>
 </div>
-<section class="card" id="reportSection"><h2>۵) گزارش متنی</h2><div id="report" class="muted">پس از تحلیل، گزارش در این بخش نمایش داده می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button><button class="btn primary" id="pdfReport">دریافت گزارش PDF</button></div><p class="muted">با زدن دریافت PDF، پنجره چاپ گوشی باز می‌شود؛ گزینه «Save as PDF / ذخیره به‌صورت PDF» را انتخاب کنید.</p></section>
+<section class="card" id="reportSection"><h2>۵) گزارش تخصصی وضعیت بدن</h2><div id="report" class="muted">پس از واردکردن اطلاعات و اجرای تحلیل، گزارش ساخته می‌شود.</div><div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش متنی</button><button class="btn primary" id="pdfReport">دریافت گزارش PDF</button></div><p class="muted">در پنجره چاپ، گزینه ذخیره به‌صورت PDF را انتخاب کنید. عکس واقعی فرد در گزارش قرار نمی‌گیرد.</p></section>
 <section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار تشخیص پزشکی نیست. عکس معمولی استخوان‌ها، مهره‌ها یا زاویه Cobb را نشان نمی‌دهد و نمی‌تواند اسکولیوز یا بیماری ساختاری را تشخیص دهد. نتایج فقط تخمین پاسچر ظاهری از نقاط قابل مشاهده‌اند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
@@ -152,11 +160,34 @@ $('analyze').onclick=async()=>{
  show({...p,values},view);$('status').textContent='تحلیل انجام شد. اعداد تخمینی‌اند و باید با بررسی متخصص تفسیر شوند.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
+
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function anthropometry(){
+ const sex=$('sex').value,age=Number($('age').value),h=Number($('height').value),w=Number($('weight').value),out=[];let bmi=null;
+ if(h>0&&w>0){bmi=w/((h/100)**2);const status=bmi<18.5?'کمبود وزن':bmi<25?'محدوده طبیعی':bmi<30?'اضافه‌وزن':'چاقی بر اساس BMI';out.push(['BMI',bmi.toFixed(1),status]);out.push(['محدوده وزن متناظر با BMI ۱۸٫۵ تا ۲۴٫۹',(18.5*(h/100)**2).toFixed(1)+' تا '+(24.9*(h/100)**2).toFixed(1)+' کیلوگرم','دامنه غربالگری بزرگسالان']);}
+ if(age>=18&&age<=100&&h>0&&w>0){const bmr=10*w+6.25*h-5*age+(sex==='male'?5:-161);out.push(['متابولیسم پایه تخمینی',Math.round(bmr)+' کیلوکالری در روز','فرمول Mifflin–St Jeor']);}
+ if(age>0)out.push(['سن',age+' سال','']);if(h>0)out.push(['قد',h+' سانتی‌متر','']);if(w>0)out.push(['وزن',w+' کیلوگرم','']);
+ return {sex,age,h,w,bmi,out};
+}
+function bodyFigure(sex){
+ const female=sex==='female',torso=female?'M235 155 Q205 178 211 225 L224 292 Q208 326 214 350 L230 365 L245 350 L260 365 L276 350 Q282 326 266 292 L279 225 Q285 178 255 155 Z':'M229 155 Q190 165 185 220 L204 292 L210 360 L232 360 L240 285 L250 285 L258 360 L280 360 L286 292 L305 220 Q300 165 261 155 Z';
+ return '<svg class="report-figure" viewBox="0 0 500 620" role="img" aria-label="طرح شماتیک"><rect width="500" height="620" rx="14" fill="#f8fafc"/><path d="M245 48 C205 48 190 78 195 111 C200 143 218 158 245 158 C272 158 290 143 295 111 C300 78 285 48 245 48Z" fill="#dce7f0" stroke="#55718a" stroke-width="4"/><path d="'+torso+'" fill="#dce7f0" stroke="#55718a" stroke-width="4"/><path d="M190 190 L145 300 L125 420 M310 190 L355 300 L375 420 M225 355 L215 475 L205 580 M265 355 L275 475 L285 580" fill="none" stroke="#55718a" stroke-width="22" stroke-linecap="round"/><path d="M245 165 L245 350" stroke="#0e9bad" stroke-width="3" stroke-dasharray="8 7"/><path d="M190 190 L300 190 M215 350 L275 350 M215 475 L275 475" stroke="#e09a37" stroke-width="3"/><g fill="#0e9bad" stroke="#fff" stroke-width="3"><circle cx="190" cy="190" r="8"/><circle cx="300" cy="190" r="8"/><circle cx="215" cy="350" r="8"/><circle cx="275" cy="350" r="8"/><circle cx="215" cy="475" r="8"/><circle cx="275" cy="475" r="8"/></g><text x="245" y="605" text-anchor="middle" font-size="17" fill="#526174" font-family="Tahoma">'+(female?'الگوی شماتیک زنانه':'الگوی شماتیک مردانه')+' · غیرواقعی</text></svg>';
+}
+function buildProfessionalReport(){
+ const a=anthropometry(),date=new Date().toLocaleDateString('fa-IR'),posture=lastReport||'تحلیل تصویری هنوز انجام نشده است.',sexName=a.sex==='female'?'زن':'مرد';
+ const cards=a.out.map(x=>'<div class="report-kpi"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b><small>'+esc(x[2]||'')+'</small></div>').join('');
+ const bmiNote=a.bmi===null?'برای محاسبه BMI، قد و وزن را وارد کنید.':a.age<18?'BMI بزرگسالان برای افراد زیر ۱۸ سال مناسب نیست؛ نمودار رشد لازم است.':'تفسیر غربالگری BMI: '+(a.bmi<18.5?'کمبود وزن':a.bmi<25?'محدوده طبیعی':a.bmi<30?'اضافه‌وزن':'چاقی')+'. BMI به‌تنهایی تشخیص پزشکی نیست.';
+ const plain=posture+'\n\nجنسیت: '+sexName+'؛ سن: '+(a.age||'ثبت نشده')+'؛ قد: '+(a.h||'ثبت نشده')+'؛ وزن: '+(a.w||'ثبت نشده')+'\n'+a.out.map(x=>x[0]+': '+x[1]+' '+x[2]).join('\n')+'\n'+bmiNote+'\nدرصد چربی، عضله و آب بدن از قد و وزن به‌تنهایی قابل تعیین معتبر نیست.';
+ $('report').className='';$('report').innerHTML='<article class="report-sheet"><div class="report-head"><div><h3>گزارش ارزیابی وضعیت بدن</h3><div class="report-sub">PostureScanner · غربالگری و اندازه‌گیری‌های تخمینی</div></div><div class="report-sub">تاریخ: '+date+'<br>جنسیت: '+sexName+'</div></div><div class="report-grid">'+(cards||'اطلاعات قد و وزن ثبت نشده است.')+'</div><div class="report-section"><h4>نمای شماتیک متناسب با جنسیت</h4>'+bodyFigure(a.sex)+'<div class="report-sub">الگوی گرافیکی عمومی؛ عکس واقعی فرد در گزارش قرار نمی‌گیرد.</div></div><div class="report-section"><h4>تفسیر شاخص‌ها</h4><p>'+esc(bmiNote)+'</p><p>درصد چربی، توده عضلانی و آب بدن از قد و وزن به‌تنهایی قابل محاسبه معتبر نیستند و عددسازی نمی‌شوند.</p></div><div class="report-section"><h4>تحلیل راستای بدن</h4><pre style="white-space:pre-wrap;font:12px/2 Tahoma,Arial,sans-serif">'+esc(posture)+'</pre></div><div class="report-section"><h4>محدودیت‌ها</h4><div class="report-warning">این گزارش تشخیص پزشکی نیست. زوایا و فاصله‌های استخراج‌شده از عکس دوبعدی تخمینی‌اند؛ تشخیص پرانتزی بودن پا، اسکولیوز یا اختلال ساختاری به معاینه و اندازه‌گیری استاندارد متخصص نیاز دارد.</div></div></article>';
+ lastReport=plain;
+}
+for(const id of ['sex','age','height','weight'])$(id).addEventListener('change',()=>{if(lastReport)buildProfessionalReport()});
+
 $('pdfReport').onclick=()=>{
- if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
+ buildProfessionalReport();
  window.print();
 };
-$('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
+$('copy').onclick=async()=>{buildProfessionalReport();try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
 window.addEventListener('pagehide',()=>{clearImage()});
 </script>
 </body></html>
