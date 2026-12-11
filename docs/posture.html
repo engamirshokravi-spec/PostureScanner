@@ -106,18 +106,40 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 const $=id=>document.getElementById(id);
 let images={back:null,side:null},objectUrls={back:null,side:null},stream=null,poseLandmarker=null,lastReport='';
 function setBodySchematic(gender){
- const female=gender==='female';
- const back=$('backBody'),side=$('sideBody');
+ const female=gender==='female',back=$('backBody'),side=$('sideBody');
  if(!back||!side)return;
- const fill='url(#bodyShade)',sf='url(#sideBodyShade)';
- const backPath=female
- ? 'M180 64 C157 64 148 78 145 99 L126 116 C112 129 108 154 112 181 L121 224 C126 250 129 270 126 296 C122 321 129 344 139 361 C145 377 144 399 137 423 L126 478 C120 510 126 545 138 574 C145 589 160 590 164 575 L169 510 L180 446 L191 510 L196 575 C200 590 215 589 222 574 C234 545 240 510 234 478 L223 423 C216 399 215 377 221 361 C231 344 238 321 234 296 C231 270 234 250 239 224 L248 181 C252 154 248 129 234 116 L215 99 C212 78 203 64 180 64 Z'
- : 'M180 62 C154 62 142 79 139 103 L112 116 C96 125 91 151 98 181 L111 235 C117 259 121 280 118 305 C114 333 124 354 137 371 C145 389 145 410 137 438 L124 488 C117 520 124 552 138 580 C145 592 159 589 164 573 L172 500 L180 443 L188 500 L196 573 C201 589 215 592 222 580 C236 552 243 520 236 488 L223 438 C215 410 215 389 223 371 C236 354 246 333 242 305 C239 280 243 259 249 235 L262 181 C269 151 264 125 248 116 L221 103 C218 79 206 62 180 62 Z';
- const sidePath=female
- ? 'M185 63 C163 65 153 83 155 105 C156 121 165 130 171 137 C164 154 150 166 148 190 C146 215 158 235 161 256 C164 276 154 294 148 315 C142 338 148 359 158 378 C165 394 164 415 156 440 L145 487 C138 520 143 553 155 579 C162 592 176 589 179 573 L184 507 L192 449 C198 423 205 404 209 382 C216 352 217 328 211 303 C207 284 205 267 212 249 C221 227 229 206 223 183 C219 165 206 151 202 137 C214 126 219 112 216 94 C212 74 201 62 185 63 Z'
- : 'M184 62 C161 63 150 82 152 105 C153 123 164 133 170 140 C160 157 143 169 141 193 C139 218 153 239 158 261 C162 282 151 303 145 326 C139 350 148 372 160 391 C169 407 168 426 158 450 L145 494 C137 526 143 558 155 580 C162 592 177 589 180 573 L187 506 L197 451 C204 425 211 405 216 382 C223 351 223 326 216 300 C211 280 211 261 219 241 C230 215 236 193 227 171 C221 155 207 145 202 140 C215 127 220 111 216 93 C212 73 200 61 184 62 Z';
- back.innerHTML='<path d="'+backPath+'" fill="'+fill+'" stroke="#f0d7c6" stroke-width="2"/><path d="M180 112 C170 160 174 205 180 248 C174 292 168 329 180 365 M180 112 C190 160 186 205 180 248 C186 292 192 329 180 365" fill="none" stroke="#674b42" stroke-opacity=".48" stroke-width="2"/><path d="M126 146 Q180 177 234 146 M132 300 Q180 329 228 300 M140 374 Q180 390 220 374" fill="none" stroke="#674b42" stroke-opacity=".4" stroke-width="2"/>';
- side.innerHTML='<path d="'+sidePath+'" fill="'+sf+'" stroke="#f0d7c6" stroke-width="2"/><path d="M178 140 Q202 180 192 220 Q184 250 197 279 Q207 309 194 347 Q184 382 194 418" fill="none" stroke="#674b42" stroke-opacity=".48" stroke-width="2"/><path d="M157 224 Q181 241 211 229 M158 375 Q184 390 213 377" fill="none" stroke="#674b42" stroke-opacity=".35" stroke-width="2"/>';
+ const skin='url(#bodyShade)',sideSkin='url(#sideBodyShade)';
+ const shoulder=female?43:53,hip=female?39:34,waist=female?25:31;
+ back.innerHTML=`
+ <defs>
+  <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d7c3"/><stop offset=".42" stop-color="#c99579"/><stop offset="1" stop-color="#8d6254"/></linearGradient>
+  <linearGradient id="limbShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#81594d"/><stop offset=".42" stop-color="#d5a58b"/><stop offset="1" stop-color="#9d705e"/></linearGradient>
+  <linearGradient id="hairShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30231f"/><stop offset="1" stop-color="#624337"/></linearGradient>
+ </defs>
+ <g stroke="#f3d9c8" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M157 111 Q137 119 130 151 L113 230 Q108 251 119 258 Q130 263 137 241 L158 179 L164 260 L151 353 Q146 371 150 398 L137 520 Q134 548 143 578 Q149 591 160 582 L177 463 L180 394 L183 463 L200 582 Q211 591 217 578 Q226 548 223 520 L210 398 Q214 371 209 353 L196 260 L202 179 L223 241 Q230 263 241 258 Q252 251 247 230 L230 151 Q223 119 203 111Z" fill="url(#limbShade)"/>
+  <path d="M180 ${female?112:109} C159 111 143 124 137 148 Q132 176 145 206 Q153 228 150 254 L${180-hip} 292 Q${180-hip-4} 322 153 347 Q161 370 180 373 Q199 370 207 347 Q${180+hip+4} 322 ${180+hip} 292 L210 254 Q207 228 215 206 Q228 176 223 148 C217 124 201 111 180 ${female?112:109}Z" fill="${skin}"/>
+  <path d="M180 64 C157 64 145 81 147 101 Q149 127 180 137 Q211 127 213 101 C215 81 203 64 180 64Z" fill="${skin}"/>
+  <path d="M148 96 Q140 57 180 54 Q220 57 212 96 Q207 82 198 79 Q181 91 161 80 Q155 88 148 96Z" fill="url(#hairShade)" stroke="#4a332d"/>
+  <path d="M165 132 Q180 143 195 132 L198 151 Q180 165 162 151Z" fill="${skin}"/>
+  <path d="M180 158 Q174 220 180 276 Q174 321 180 361" fill="none" stroke="#80594c" stroke-opacity=".48" stroke-width="2"/>
+  <path d="M145 174 Q180 190 215 174 M151 291 Q180 306 209 291 M157 349 Q180 360 203 349" fill="none" stroke="#80594c" stroke-opacity=".38" stroke-width="2"/>
+  <path d="M157 383 Q145 423 149 462 L143 553 M203 383 Q215 423 211 462 L217 553" fill="none" stroke="#f0cbb5" stroke-opacity=".45" stroke-width="3"/>
+ </g>`;
+ side.innerHTML=`
+ <defs>
+  <linearGradient id="sideBodyShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d7c3"/><stop offset=".48" stop-color="#c99579"/><stop offset="1" stop-color="#80594d"/></linearGradient>
+  <linearGradient id="sideHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30231f"/><stop offset="1" stop-color="#624337"/></linearGradient>
+ </defs>
+ <g stroke="#f3d9c8" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M171 139 Q151 158 151 190 Q148 219 163 247 Q172 269 159 303 Q148 337 158 368 Q166 391 160 423 L145 522 Q141 552 151 580 Q158 591 169 581 L190 475 Q199 438 203 403 Q211 365 204 333 Q198 302 208 270 Q220 239 218 206 Q217 172 196 148Z" fill="url(#sideBodyShade)"/>
+  <path d="M175 64 Q151 65 151 96 Q151 121 171 137 Q183 144 198 132 Q214 119 211 94 Q208 65 185 63Z" fill="url(#sideBodyShade)"/>
+  <path d="M151 99 Q143 59 179 54 Q215 58 211 100 Q202 81 189 80 Q171 91 157 80Z" fill="url(#sideHair)" stroke="#4a332d"/>
+  <path d="M171 137 Q190 151 202 139 L205 160 Q189 173 166 157Z" fill="url(#sideBodyShade)"/>
+  <path d="M164 178 Q188 202 177 239 Q169 269 184 296 Q197 326 185 362 Q177 389 187 420" fill="none" stroke="#80594c" stroke-opacity=".5" stroke-width="2"/>
+  <path d="M158 251 Q181 264 207 250 M158 364 Q182 378 205 364" fill="none" stroke="#80594c" stroke-opacity=".35" stroke-width="2"/>
+  <path d="M188 395 Q204 432 198 469 L169 574 Q164 591 153 581 Q143 573 147 550 L161 449 Q165 419 160 394" fill="url(#sideBodyShade)"/>
+ </g>`;
 }
 const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recommendationsEl=$('recommendations');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
