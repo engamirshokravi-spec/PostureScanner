@@ -36,9 +36,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
 }
 
-.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:330px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#27445a,#101d2b 72%);border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.anatomy-figure{background:radial-gradient(ellipse at 50% 42%,#304d61 0,#172a3b 58%,#0c1724 100%)}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#ffd17d;stroke:#173247;stroke-width:3}
+.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:330px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse at 50% 40%,#27445a,#101d2b 72%);border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.anatomy-figure{background:radial-gradient(ellipse at 50% 42%,#304d61 0,#172a3b 58%,#0c1724 100%)}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
 @media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:300px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
-@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#f5f7f9!important;height:250px!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#222;stroke:#fff}}
+@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#f5f7f9!important;height:250px!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
 
 </style>
 </head>
@@ -112,7 +112,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <path stroke-width="1.8" d="M151 391Q180 406 209 391M145 414Q160 447 155 481M215 414Q200 447 205 481"/>
  <path stroke-width="1.5" d="M147 169Q160 181 165 198M213 169Q200 181 195 198"/>
 </g>
-<path d="M180 17V594" stroke="#63d6e4" stroke-dasharray="4 8" opacity=".28"/><g id="backPointDots"></g>
+<g class="measure-guides" fill="none" stroke="#59e0a3" stroke-width="2" opacity=".78"><path d="M180 18V594" stroke-dasharray="5 8"/><path d="M92 153H268M105 285H255M112 365H248M120 475H240" stroke-dasharray="5 6"/><path d="M92 153V365M86 153H98M86 365H98M268 153V365M262 153H274M262 365H274"/></g><g id="backPointDots"></g>
 </svg></div>
    <div class="point-list" id="backPointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
@@ -145,7 +145,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <path d="M181 150Q164 188 172 224Q180 261 163 298M148 173Q163 189 169 213M151 353Q183 378 218 355M163 404Q180 433 174 468"/>
  <path d="M190 147Q211 180 205 213M151 285Q180 302 218 285"/>
 </g>
-<path d="M180 17V594" stroke="#63d6e4" stroke-dasharray="4 8" opacity=".28"/><g id="sidePointDots"></g>
+<g class="measure-guides" fill="none" stroke="#59e0a3" stroke-width="2" opacity=".78"><path d="M180 18V594" stroke-dasharray="5 8"/><path d="M112 145H252M112 285H245M118 378H242M128 475H232" stroke-dasharray="5 6"/><path d="M258 145V378M252 145H264M252 378H264"/></g><g id="sidePointDots"></g>
 </svg></div>
    <div class="point-list" id="sidePointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
@@ -193,7 +193,7 @@ function loadGalleryImage(e,view){
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
 $('camBtn').onclick=async()=>{
- try{clearImage();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ تمام بدن را در کادر قرار دهید.'}
+ try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
 $('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=c.toDataURL('image/jpeg',.85);el.style.display='block';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
@@ -318,6 +318,6 @@ $('pdfReport').onclick=()=>{
  }catch(e){$('status').textContent='باز کردن خروجی PDF ناموفق بود: '+e.message}
 };
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
-window.addEventListener('pagehide',()=>{clearImage()});
+window.addEventListener('pagehide',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}});
 </script>
 </body></html>
