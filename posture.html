@@ -76,7 +76,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
-let sourceImage=null,stream=null,poseLandmarker=null,lastReport='',objectUrl=null;
+let sourceImage=null,stream=null,poseLandmarker=null,lastReport='',postureReport='',objectUrl=null;
 const metricsEl=$('metrics'),reportEl=$('report'),canvas=$('diagram'),ctx=canvas.getContext('2d');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
@@ -111,7 +111,7 @@ $('camBtn').onclick=async()=>{
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
 $('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>{sourceImage=im;$('preview').src=c.toDataURL('image/jpeg',.85);$('preview').style.display='block';$('status').textContent='فریم ثبت شد؛ فقط در حافظه موقت صفحه است.'};im.src=c.toDataURL('image/jpeg',.85)};
-$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';ctx.clearRect(0,0,canvas.width,canvas.height);lastReport=''};
+$('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';ctx.clearRect(0,0,canvas.width,canvas.height);lastReport='';postureReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function drawDiagram(p,view){
  ctx.clearRect(0,0,520,620);ctx.fillStyle='#08111d';ctx.fillRect(0,0,520,620);
@@ -127,8 +127,8 @@ function drawDiagram(p,view){
 function show(data,view){
  drawDiagram(data,view);const rows=Object.entries(data.values);
  metricsEl.innerHTML=rows.map(([k,v])=>'<div class="metric"><span>'+k+'</span><b>'+v+'</b></div>').join('');
- lastReport='گزارش تخمینی پاسچر ('+(view==='back'?'نمای پشت':'نمای پهلو')+')\n'+rows.map(([k,v])=>k+': '+v).join('\n')+'\n\nاین گزارش تشخیص پزشکی نیست و به کیفیت عکس و تخمین نقاط بدن وابسته است.';
- reportEl.textContent=lastReport;
+ postureReport='گزارش تخمینی پاسچر ('+(view==='back'?'نمای پشت':'نمای پهلو')+')\n'+rows.map(([k,v])=>k+': '+v).join('\n')+'\n\nاین گزارش تشخیص پزشکی نیست و به کیفیت عکس و تخمین نقاط بدن وابسته است.';
+ lastReport=postureReport;reportEl.textContent=postureReport;
 }
 function sample(){
  const p={leftShoulder:{x:.39,y:.27},rightShoulder:{x:.62,y:.29},leftHip:{x:.43,y:.55},rightHip:{x:.59,y:.54},leftEar:{x:.46,y:.10},rightEar:{x:.54,y:.10},leftKnee:{x:.44,y:.77},rightKnee:{x:.59,y:.77},leftAnkle:{x:.43,y:.96},rightAnkle:{x:.60,y:.96}};
@@ -151,9 +151,9 @@ $('analyze').onclick=async()=>{
  if(p.leftShoulder&&p.rightShoulder)values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*100).toFixed(1)+'٪ ارتفاع تصویر';
  if(p.leftHip&&p.rightHip)values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*100).toFixed(1)+'٪ ارتفاع تصویر';
  }else{
- if(p.leftEar&&p.leftShoulder)values['زاویه تقریبی سر و شانه']=Math.abs(deg(p.leftShoulder,p.leftEar)).toFixed(1)+'°';
- if(p.leftShoulder&&p.leftHip)values['زاویه خط شانه تا لگن']=Math.abs(deg(p.leftShoulder,p.leftHip)+90).toFixed(1)+'° نسبت به قائم';
- if(p.leftHip&&p.leftKnee)values['زاویه ران نسبت به قائم']=Math.abs(deg(p.leftHip,p.leftKnee)+90).toFixed(1)+'°';
+ if(p.leftEar&&p.leftShoulder)values['انحراف خط سر تا شانه از قائم']=Math.abs(Math.abs(deg(p.leftShoulder,p.leftEar))-90).toFixed(1)+'°';
+ if(p.leftShoulder&&p.leftHip)values['انحراف خط شانه تا لگن از قائم']=Math.abs(Math.abs(deg(p.leftShoulder,p.leftHip))-90).toFixed(1)+'°';
+ if(p.leftHip&&p.leftKnee)values['انحراف ران از قائم']=Math.abs(Math.abs(deg(p.leftHip,p.leftKnee))-90).toFixed(1)+'°';
  }
  values['نوع نما']=view==='back'?'پشت':'پهلو';values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' از 10';
  if(Object.keys(values).length<3)throw new Error('نقاط کافی برای تحلیل شناسایی نشدند.');
@@ -164,7 +164,7 @@ $('analyze').onclick=async()=>{
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function anthropometry(){
  const sex=$('sex').value,age=Number($('age').value),h=Number($('height').value),w=Number($('weight').value),out=[];let bmi=null;
- if(h>0&&w>0){bmi=w/((h/100)**2);const status=bmi<18.5?'کمبود وزن':bmi<25?'محدوده طبیعی':bmi<30?'اضافه‌وزن':'چاقی بر اساس BMI';out.push(['BMI',bmi.toFixed(1),status]);out.push(['محدوده وزن متناظر با BMI ۱۸٫۵ تا ۲۴٫۹',(18.5*(h/100)**2).toFixed(1)+' تا '+(24.9*(h/100)**2).toFixed(1)+' کیلوگرم','دامنه غربالگری بزرگسالان']);}
+ if(h>0&&w>0){bmi=w/((h/100)**2);const adult=age>=18;const status=!adult?'برای تفسیر افراد زیر ۱۸ سال باید از نمودار رشد متناسب با سن و جنس استفاده شود.':bmi<18.5?'کمبود وزن':bmi<25?'محدوده طبیعی':bmi<30?'اضافه‌وزن':'چاقی بر اساس BMI';out.push(['BMI',bmi.toFixed(1),status]);if(adult)out.push(['محدوده وزن متناظر با BMI ۱۸٫۵ تا ۲۴٫۹',(18.5*(h/100)**2).toFixed(1)+' تا '+(24.9*(h/100)**2).toFixed(1)+' کیلوگرم','دامنه غربالگری بزرگسالان']);}
  if(age>=18&&age<=100&&h>0&&w>0){const bmr=10*w+6.25*h-5*age+(sex==='male'?5:-161);out.push(['متابولیسم پایه تخمینی',Math.round(bmr)+' کیلوکالری در روز','فرمول Mifflin–St Jeor']);}
  if(age>0)out.push(['سن',age+' سال','']);if(h>0)out.push(['قد',h+' سانتی‌متر','']);if(w>0)out.push(['وزن',w+' کیلوگرم','']);
  return {sex,age,h,w,bmi,out};
@@ -174,14 +174,14 @@ function bodyFigure(sex){
  return '<svg class="report-figure" viewBox="0 0 500 620" role="img" aria-label="طرح شماتیک"><rect width="500" height="620" rx="14" fill="#f8fafc"/><path d="M245 48 C205 48 190 78 195 111 C200 143 218 158 245 158 C272 158 290 143 295 111 C300 78 285 48 245 48Z" fill="#dce7f0" stroke="#55718a" stroke-width="4"/><path d="'+torso+'" fill="#dce7f0" stroke="#55718a" stroke-width="4"/><path d="M190 190 L145 300 L125 420 M310 190 L355 300 L375 420 M225 355 L215 475 L205 580 M265 355 L275 475 L285 580" fill="none" stroke="#55718a" stroke-width="22" stroke-linecap="round"/><path d="M245 165 L245 350" stroke="#0e9bad" stroke-width="3" stroke-dasharray="8 7"/><path d="M190 190 L300 190 M215 350 L275 350 M215 475 L275 475" stroke="#e09a37" stroke-width="3"/><g fill="#0e9bad" stroke="#fff" stroke-width="3"><circle cx="190" cy="190" r="8"/><circle cx="300" cy="190" r="8"/><circle cx="215" cy="350" r="8"/><circle cx="275" cy="350" r="8"/><circle cx="215" cy="475" r="8"/><circle cx="275" cy="475" r="8"/></g><text x="245" y="605" text-anchor="middle" font-size="17" fill="#526174" font-family="Tahoma">'+(female?'الگوی شماتیک زنانه':'الگوی شماتیک مردانه')+' · غیرواقعی</text></svg>';
 }
 function buildProfessionalReport(){
- const a=anthropometry(),date=new Date().toLocaleDateString('fa-IR'),posture=lastReport||'تحلیل تصویری هنوز انجام نشده است.',sexName=a.sex==='female'?'زن':'مرد';
+ const a=anthropometry(),date=new Date().toLocaleDateString('fa-IR'),posture=postureReport||'تحلیل تصویری هنوز انجام نشده است.',sexName=a.sex==='female'?'زن':'مرد';
  const cards=a.out.map(x=>'<div class="report-kpi"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b><small>'+esc(x[2]||'')+'</small></div>').join('');
  const bmiNote=a.bmi===null?'برای محاسبه BMI، قد و وزن را وارد کنید.':a.age<18?'BMI بزرگسالان برای افراد زیر ۱۸ سال مناسب نیست؛ نمودار رشد لازم است.':'تفسیر غربالگری BMI: '+(a.bmi<18.5?'کمبود وزن':a.bmi<25?'محدوده طبیعی':a.bmi<30?'اضافه‌وزن':'چاقی')+'. BMI به‌تنهایی تشخیص پزشکی نیست.';
  const plain=posture+'\n\nجنسیت: '+sexName+'؛ سن: '+(a.age||'ثبت نشده')+'؛ قد: '+(a.h||'ثبت نشده')+'؛ وزن: '+(a.w||'ثبت نشده')+'\n'+a.out.map(x=>x[0]+': '+x[1]+' '+x[2]).join('\n')+'\n'+bmiNote+'\nدرصد چربی، عضله و آب بدن از قد و وزن به‌تنهایی قابل تعیین معتبر نیست.';
  $('report').className='';$('report').innerHTML='<article class="report-sheet"><div class="report-head"><div><h3>گزارش ارزیابی وضعیت بدن</h3><div class="report-sub">PostureScanner · غربالگری و اندازه‌گیری‌های تخمینی</div></div><div class="report-sub">تاریخ: '+date+'<br>جنسیت: '+sexName+'</div></div><div class="report-grid">'+(cards||'اطلاعات قد و وزن ثبت نشده است.')+'</div><div class="report-section"><h4>نمای شماتیک متناسب با جنسیت</h4>'+bodyFigure(a.sex)+'<div class="report-sub">الگوی گرافیکی عمومی؛ عکس واقعی فرد در گزارش قرار نمی‌گیرد.</div></div><div class="report-section"><h4>تفسیر شاخص‌ها</h4><p>'+esc(bmiNote)+'</p><p>درصد چربی، توده عضلانی و آب بدن از قد و وزن به‌تنهایی قابل محاسبه معتبر نیستند و عددسازی نمی‌شوند.</p></div><div class="report-section"><h4>تحلیل راستای بدن</h4><pre style="white-space:pre-wrap;font:12px/2 Tahoma,Arial,sans-serif">'+esc(posture)+'</pre></div><div class="report-section"><h4>محدودیت‌ها</h4><div class="report-warning">این گزارش تشخیص پزشکی نیست. زوایا و فاصله‌های استخراج‌شده از عکس دوبعدی تخمینی‌اند؛ تشخیص پرانتزی بودن پا، اسکولیوز یا اختلال ساختاری به معاینه و اندازه‌گیری استاندارد متخصص نیاز دارد.</div></div></article>';
  lastReport=plain;
 }
-for(const id of ['sex','age','height','weight'])$(id).addEventListener('change',()=>{if(lastReport)buildProfessionalReport()});
+for(const id of ['sex','age','height','weight'])$(id).addEventListener('change',()=>{if(postureReport)buildProfessionalReport()});
 
 $('pdfReport').onclick=()=>{
  buildProfessionalReport();
