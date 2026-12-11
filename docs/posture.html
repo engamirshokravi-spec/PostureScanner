@@ -36,9 +36,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
 }
 
-.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:300px;display:flex;justify-content:center;align-items:center;background:linear-gradient(180deg,#0b1724,#101d2b);border:1px solid #263c52;border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
+.report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:300px;display:flex;justify-content:center;align-items:center;background:linear-gradient(180deg,#0b1724,#101d2b);border:1px solid #263c52;border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.metric-row{background:#14263a;border-right:2px solid #ffbd69}.metric-row strong{font-size:10px;white-space:normal;text-align:left}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
 @media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:250px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
-@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
+@media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.metric-row{background:#fff!important;border-right-color:#9a6b22!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
 
 </style>
 </head>
@@ -167,16 +167,28 @@ function drawPointReport(p,view,im,cmPerPx,floorY){
   [['leftShoulder','rightShoulder'],['leftHip','rightHip'],['leftKnee','rightKnee'],['leftAnkle','rightAnkle']].forEach(pair=>drawLine(xy(pair[0]),xy(pair[1]),3));
   const top=xy('leftShoulder'),topR=xy('rightShoulder'),bottom=xy('leftAnkle'),bottomR=xy('rightAnkle');
   if(top&&topR&&bottom&&bottomR){const x1=(top.x+topR.x)/2,x2=(bottom.x+bottomR.x)/2;drawLine({x:x1,y:Math.min(top.y,topR.y)-22},{x:x2,y:Math.max(bottom.y,bottomR.y)+10},2);}
+  const mid=(a,b)=>a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
+  const spine=[mid(xy('leftShoulder'),xy('rightShoulder')),mid(xy('leftHip'),xy('rightHip')),mid(xy('leftKnee'),xy('rightKnee')),mid(xy('leftAnkle'),xy('rightAnkle'))].filter(Boolean);
+  if(spine.length>=3){const d=spine.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' ');const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('stroke','#ffbd69');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-dasharray','6 5');path.setAttribute('fill','none');lineLayer.appendChild(path);}
  }else{
   const chain=['leftEar','leftShoulder','leftHip','leftKnee','leftAnkle'].map(xy).filter(Boolean);
   for(let i=1;i<chain.length;i++)drawLine(chain[i-1],chain[i],3);
   if(chain.length>1)drawLine({x:chain[0].x-24,y:chain[0].y},{x:chain[chain.length-1].x-24,y:chain[chain.length-1].y},1.5);
+  if(chain.length>=3){const d=chain.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' ');const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('stroke','#ffbd69');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-dasharray','6 5');path.setAttribute('fill','none');lineLayer.appendChild(path);}
  }
  defs.forEach(([key,label])=>{const q=p[key];if(!q)return;const h=Math.max(0,(floorY-q.y)*im.naturalHeight*cmPerPx);rows.push({label,h});
   const c=document.createElementNS(ns,'circle');c.setAttribute('cx',Math.max(12,Math.min(348,q.x*360)));c.setAttribute('cy',Math.max(18,Math.min(600,q.y*620)));c.setAttribute('r','5.5');c.setAttribute('class','point-dot');dots.appendChild(c);
   const t=document.createElementNS(ns,'text');t.setAttribute('x',Math.max(12,Math.min(348,q.x*360))+(q.x>.5?-9:9));t.setAttribute('y',Math.max(18,Math.min(600,q.y*620))-9);t.setAttribute('text-anchor',q.x>.5?'end':'start');t.setAttribute('fill','#fff1d2');t.setAttribute('font-size','10');t.setAttribute('font-weight','bold');t.textContent=h.toFixed(1)+' cm';dots.appendChild(t);
  });
  list.innerHTML=rows.length?rows.map(r=>'<div class="point-row"><span>'+r.label+'</span><strong>'+r.h.toFixed(1)+' cm</strong></div>').join(''):'<div class="point-empty">نقاط کافی در این نما شناسایی نشد.</div>';
+}
+function appendMetricRows(view,values){
+ const list=$(view==='back'?'backPointLabels':'sidePointLabels');
+ const keys=view==='back'
+  ? ['شیب خط شانه','اختلاف ارتفاع شانه‌ها','شیب خط لگن','اختلاف ارتفاع لگن','فاصله مرکز دو زانو','فاصله مرکز دو مچ پا','زاویه زانوی راست و چپ','غربالگری ظاهری پای پرانتزی']
+  : ['جابه‌جایی افقی سر نسبت به شانه','انحراف تنه از راستای قائم','زاویه خمیدگی زانو در حالت ایستاده','زاویه خط شانه تا لگن','زاویه ران نسبت به قائم'];
+ const extra=keys.filter(k=>values[k]!==undefined).map(k=>'<div class="point-row metric-row"><span>'+k+'</span><strong>'+values[k]+'</strong></div>').join('');
+ if(extra)list.insertAdjacentHTML('beforeend',extra);
 }
 function show(data,view){
 
@@ -270,6 +282,7 @@ $('analyze').onclick=async()=>{
     if(p.leftHip&&p.leftKnee)values['زاویه ران نسبت به قائم']=Math.abs(deg(p.leftHip,p.leftKnee)+90).toFixed(1)+'°';
    }
    values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' نقطه';
+   appendMetricRows(view,values);
    combined+='\n\n--- '+(view==='back'?'تحلیل نمای پشت':'تحلیل نمای پهلو')+' ---\n'+Object.entries(values).map(([k,v])=>k+': '+v).join('\n');
    allMetrics.push(...Object.entries(values).map(([k,v])=>[(view==='back'?'پشت · ':'پهلو · ')+k,v]));
 
