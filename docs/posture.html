@@ -113,7 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="view">نوع نما:</label><select id="view"><option value="back">روبه‌رو / پشت</option><option value="side">پهلو</option></select>
 <label for="scale">طول نشانگر مرجع (سانتی‌متر):</label><input id="scale" type="number" min="1" max="200" value="10" style="width:85px">
 </div>
-<video id="camera" playsinline autoplay muted></video><div id="previews"><div class="preview-box"><b>نمای روبه‌رو / پشت</b><img id="previewBack" alt="پیش‌نمایش نمای روبه‌رو یا پشت"></div><div class="preview-box"><b>نمای پهلو</b><img id="previewSide" alt="پیش‌نمایش نمای پهلو"></div></div>
+<video id="camera" playsinline autoplay muted></video><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
@@ -219,7 +219,7 @@ function loadGalleryImage(e,view){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
  const url=URL.createObjectURL(f);objectUrls[view]=url;const im=new Image();
- im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=url;el.style.display='block';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
+ im.onload=()=>{images[view]=im;$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است؛ پیش‌نمایش نمایش داده نمی‌شود.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
  im.src=url;
 }
@@ -229,7 +229,7 @@ $('camBtn').onclick=async()=>{
  try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
-$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;const el=$('preview'+(view==='back'?'Back':'Side'));el.src=c.toDataURL('image/jpeg',.85);el.style.display='block';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
+$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد؛ پیش‌نمایش نمایش داده نمی‌شود.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
 function drawPointReport(p,view,im,cmPerPx,floorY){
@@ -322,43 +322,32 @@ $('analyze').onclick=async()=>{
       values['زاویه زانوی راست و چپ']=left.toFixed(1)+'° / '+right.toFixed(1)+'°';
       findings.push('راستای اندام‌های تحتانی: '+(Math.abs(left-right)<8?'تقارن تقریبی دو سمت دیده می‌شود':'عدم تقارن احتمالی؛ نیازمند بررسی'));
     }
-    if(p.leftHip&&p.rightHip&&p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle){
-      // Frontal screening: compare each knee with its own hip-to-ankle mechanical line.
-      // This is a rough image-based indicator, not a clinical mechanical-axis measurement.
-      const px=(q)=>({x:q.x*im.naturalWidth,y:q.y*im.naturalHeight});
-      const midHip=(px(p.leftHip).x+px(p.rightHip).x)/2;
-      const legDeviation=(hip,knee,ankle)=>{
-        const H=px(hip),K=px(knee),A=px(ankle);
-        const dy=A.y-H.y;
-        if(Math.abs(dy)<1)return null;
-        const t=(K.y-H.y)/dy;
-        const lineX=H.x+t*(A.x-H.x);
-        const legLength=Math.hypot(A.x-H.x,A.y-H.y);
-        const outward=H.x<midHip?-1:1;
-        return {ratio:((K.x-lineX)*outward)/Math.max(1,legLength),offsetCm:((K.x-lineX)*outward)*cmPerPx};
-      };
-      const L=legDeviation(p.leftHip,p.leftKnee,p.leftAnkle);
-      const R=legDeviation(p.rightHip,p.rightKnee,p.rightAnkle);
-      if(L&&R){
-        values['انحراف زانو چپ از محور ران تا مچ']=(L.offsetCm).toFixed(1)+' cm (تخمینی)';
-        values['انحراف زانو راست از محور ران تا مچ']=(R.offsetCm).toFixed(1)+' cm (تخمینی)';
-        const threshold=0.025;
-        const bothOut=L.ratio>threshold&&R.ratio>threshold;
-        const oneOut=(L.ratio>threshold)!==(R.ratio>threshold);
-        values['غربالگری ظاهری پای پرانتزی']=bothOut
-          ? 'انحراف رو به بیرون هر دو زانو در تصویر دیده می‌شود؛ نیازمند ارزیابی استاندارد'
-          : oneOut
-            ? 'عدم تقارن احتمالی در راستای یک زانو؛ نتیجه قطعی نیست'
-            : 'انحراف رو به بیرون واضحی در نقاط تخمینی دیده نشد؛ مشکل را رد نمی‌کند';
-        findings.push('غربالگری تصویری راستای زانو: '+(bothOut
-          ? 'هر دو زانو نسبت به خط تقریبی ران تا مچ به سمت بیرون جابه‌جا دیده می‌شوند.'
-          : oneOut
-            ? 'در یک سمت انحراف بیشتری دیده می‌شود؛ عکس و معاینه استاندارد لازم است.'
-            : 'انحراف رو به بیرون واضحی در نقاط تخمینی دیده نشد؛ این نتیجه پای پرانتزی را رد نمی‌کند.'));
+    if(p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle&&p.leftHip&&p.rightHip){
+      // Frontal photo screening: compare knee separation with ankle separation.
+      // This only works when the person stands straight with inner ankles close together.
+      const px=q=>({x:q.x*im.naturalWidth,y:q.y*im.naturalHeight});
+      const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+      const LK=px(p.leftKnee),RK=px(p.rightKnee),LA=px(p.leftAnkle),RA=px(p.rightAnkle);
+      const LH=px(p.leftHip),RH=px(p.rightHip);
+      const hipWidth=Math.max(1,dist(LH,RH));
+      const kneeGap=dist(LK,RK),ankleGap=dist(LA,RA);
+      const kneeNorm=kneeGap/hipWidth,ankleNorm=ankleGap/hipWidth;
+      const gapDifference=kneeNorm-ankleNorm;
+      values['فاصله نسبی بین زانوها']=(kneeNorm*100).toFixed(1)+'٪ عرض لگن';
+      values['فاصله نسبی بین مچ‌ها']=(ankleNorm*100).toFixed(1)+'٪ عرض لگن';
+      if(ankleNorm>0.22){
+        values['غربالگری ظاهری پای پرانتزی']='نامعتبر؛ هنگام عکس‌برداری قوزک‌های داخلی باید نزدیک هم باشند';
+        findings.push('غربالگری پای پرانتزی قابل تفسیر نیست؛ فاصله مچ‌ها در عکس زیاد است. عکس را با پاهای صاف و قوزک‌های داخلی نزدیک به هم تکرار کنید.');
+      }else if(gapDifference>0.14){
+        values['غربالگری ظاهری پای پرانتزی']='فاصله زانوها نسبت به مچ‌ها بیشتر است؛ احتمال راستای پرانتزی، نیازمند بررسی حضوری';
+        findings.push('در تصویر فاصله زانوها نسبت به فاصله مچ‌ها بیشتر است؛ این فقط یک نشانه تصویری غیرقطعی است و تشخیص پزشکی محسوب نمی‌شود.');
       }else{
-        values['غربالگری ظاهری پای پرانتزی']='نامطمئن؛ نقاط ران، زانو و مچ هر دو پا باید واضح باشند';
-        findings.push('غربالگری پای پرانتزی انجام نشد: نقاط مفصل ران، زانو یا مچ پا در عکس به‌قدر کافی واضح نبودند.');
+        values['غربالگری ظاهری پای پرانتزی']='الگوی واضحی در این عکس دیده نشد؛ مشکل را رد نمی‌کند';
+        findings.push('در این عکس الگوی واضح فاصله زانوها بیشتر از مچ‌ها دیده نشد؛ عکس معمولی نمی‌تواند پای پرانتزی را رد کند.');
       }
+    }else{
+      values['غربالگری ظاهری پای پرانتزی']='نامطمئن؛ هر دو زانو، هر دو مچ و هر دو سمت لگن باید واضح باشند';
+      findings.push('غربالگری پای پرانتزی انجام نشد؛ نقاط لگن، زانو و مچ هر دو پا به‌قدر کافی شناسایی نشدند.');
     }
    }else{
     if(p.leftEar&&p.leftShoulder&&p.leftHip){
