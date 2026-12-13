@@ -241,6 +241,21 @@ function drawPointReport(p,view,im,cmPerPx,floorY){
  const drawLine=(a,b,w=3)=>{if(!a||!b)return;const l=document.createElementNS(ns,'line');l.setAttribute('x1',a.x);l.setAttribute('y1',a.y);l.setAttribute('x2',b.x);l.setAttribute('y2',b.y);l.setAttribute('stroke-width',w);lineLayer.appendChild(l)};
  if(back){
   [['leftShoulder','rightShoulder'],['leftHip','rightHip'],['leftKnee','rightKnee'],['leftAnkle','rightAnkle']].forEach(pair=>drawLine(xy(pair[0]),xy(pair[1]),3));
+  // Draw each leg's hip-to-ankle reference axis and the two anatomical segments.
+  for(const side of ['left','right']){
+   const H=xy(side+'Hip'),K=xy(side+'Knee'),A=xy(side+'Ankle');
+   if(H&&K&&A){
+    drawLine(H,K,4);drawLine(K,A,4);
+    const axis=document.createElementNS(ns,'line');
+    axis.setAttribute('x1',H.x);axis.setAttribute('y1',H.y);axis.setAttribute('x2',A.x);axis.setAttribute('y2',A.y);
+    axis.setAttribute('stroke','#e59b36');axis.setAttribute('stroke-width','2');
+    axis.setAttribute('stroke-dasharray','7 5');lineLayer.appendChild(axis);
+    const vx=A.x-H.x,vy=A.y-H.y,den=vx*vx+vy*vy;
+    const t=den?((K.x-H.x)*vx+(K.y-H.y)*vy)/den:0;
+    const foot={x:H.x+t*vx,y:H.y+t*vy};
+    drawLine(K,foot,2);
+   }
+  }
   const top=xy('leftShoulder'),topR=xy('rightShoulder'),bottom=xy('leftAnkle'),bottomR=xy('rightAnkle');
   if(top&&topR&&bottom&&bottomR){const x1=(top.x+topR.x)/2,x2=(bottom.x+bottomR.x)/2;drawLine({x:x1,y:Math.min(top.y,topR.y)-22},{x:x2,y:Math.max(bottom.y,bottomR.y)+10},2);}
   const mid=(a,b)=>a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null;
@@ -261,7 +276,7 @@ function drawPointReport(p,view,im,cmPerPx,floorY){
 function appendMetricRows(view,values){
  const list=$(view==='back'?'backPointLabels':'sidePointLabels');
  const keys=view==='back'
-  ? ['شیب خط شانه','اختلاف ارتفاع شانه‌ها','شیب خط لگن','اختلاف ارتفاع لگن','زاویه زانوی راست و چپ','انحراف زانو چپ از محور ران تا مچ','انحراف زانو راست از محور ران تا مچ','غربالگری ظاهری پای پرانتزی']
+  ? ['شیب خط شانه','اختلاف ارتفاع شانه‌ها','شیب خط لگن','اختلاف ارتفاع لگن','زاویه زانوی راست و چپ','انحراف زانوی چپ از محور ران تا مچ','انحراف زانوی راست از محور ران تا مچ','زاویه شکست محور زانوی چپ / راست','غربالگری راستای پا']
   : ['جابه‌جایی افقی سر نسبت به شانه','انحراف تنه از راستای قائم','زاویه خمیدگی زانو در حالت ایستاده','زاویه خط شانه تا لگن','زاویه ران نسبت به قائم'];
  const extra=keys.filter(k=>values[k]!==undefined).map(k=>'<div class="point-row metric-row"><span>'+k+'</span><strong>'+values[k]+'</strong></div>').join('');
  if(extra)list.insertAdjacentHTML('beforeend',extra);
@@ -322,28 +337,47 @@ $('analyze').onclick=async()=>{
       values['زاویه زانوی راست و چپ']=left.toFixed(1)+'° / '+right.toFixed(1)+'°';
       findings.push('راستای اندام‌های تحتانی: '+(Math.abs(left-right)<8?'تقارن تقریبی دو سمت دیده می‌شود':'عدم تقارن احتمالی؛ نیازمند بررسی'));
     }
-    if(p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle&&p.leftHip&&p.rightHip){
-      // Show approximate landmark spacing, but do not infer genu varum from
-      // MediaPipe ankle-center points: they are not the medial malleoli.
+    const axisPointIds={leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
+    const axisWeak=Object.values(axisPointIds).some(i=>!lm[i]||((lm[i].visibility??0)<.5));
+    if(!axisWeak&&p.leftHip&&p.rightHip&&p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle){
       const px=q=>({x:q.x*im.naturalWidth,y:q.y*im.naturalHeight});
       const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-      const LK=px(p.leftKnee),RK=px(p.rightKnee),LA=px(p.leftAnkle),RA=px(p.rightAnkle);
-      const LH=px(p.leftHip),RH=px(p.rightHip);
-      const hipWidth=Math.max(1,dist(LH,RH));
-      const kneeNorm=dist(LK,RK)/hipWidth,ankleNorm=dist(LA,RA)/hipWidth;
-      values['فاصله نسبی بین نقاط تخمینی زانو']=(kneeNorm*100).toFixed(1)+'٪ عرض لگن';
-      values['فاصله نسبی بین نقاط تخمینی مچ']=(ankleNorm*100).toFixed(1)+'٪ عرض لگن';
-      const required=[23,24,25,26,27,28];
-      const weak=required.some(i=>!lm[i]||((lm[i].visibility??0)<.5));
-      values['غربالگری ظاهری پای پرانتزی']=weak
-        ? 'قابل تفسیر نیست؛ اطمینان مدل به یک یا چند نقطه پا کافی نیست'
-        : 'قابل تفسیر نیست؛ نقاط مچ، قوزک داخلی را مشخص نمی‌کنند';
-      findings.push(weak
-        ? 'غربالگری پای پرانتزی قابل تفسیر نیست؛ اطمینان مدل به نقاط لگن، زانو یا مچ کافی نیست. نقاط قابل مشاهده فقط روی دیاگرام نمایش داده شده‌اند.'
-        : 'غربالگری پای پرانتزی از این تصویر قابل اتکا نیست. مدل نقاط تقریبی مرکز مچ را تخمین می‌زند، نه قوزک‌های داخلی؛ بنابراین فاصله زانو و مچ مبنای تشخیص قرار نگرفت. نقاط تخمینی روی دیاگرام نمایش داده شده‌اند.');
+      const hipMid=(px(p.leftHip).x+px(p.rightHip).x)/2;
+      const measureAxis=(side)=>{
+        const H=px(p[side+'Hip']),K=px(p[side+'Knee']),A=px(p[side+'Ankle']);
+        const vx=A.x-H.x,vy=A.y-H.y,len=Math.hypot(vx,vy);
+        if(len<10)return null;
+        const t=((K.x-H.x)*vx+(K.y-H.y)*vy)/(len*len);
+        const foot={x:H.x+t*vx,y:H.y+t*vy};
+        const offset=Math.hypot(K.x-foot.x,K.y-foot.y);
+        const medialSign=H.x<hipMid?1:-1;
+        const inward=(K.x-foot.x)*medialSign;
+        const v1={x:H.x-K.x,y:H.y-K.y},v2={x:A.x-K.x,y:A.y-K.y};
+        const cos=Math.max(-1,Math.min(1,(v1.x*v2.x+v1.y*v2.y)/(Math.max(1e-8,Math.hypot(v1.x,v1.y)*Math.hypot(v2.x,v2.y)))));
+        const kneeAngle=Math.acos(cos)*180/Math.PI;
+        return {offsetPct:offset/len*100,inwardPct:inward/len*100,breakAngle:Math.abs(180-kneeAngle),len};
+      };
+      const L=measureAxis('left'),R=measureAxis('right');
+      if(L&&R){
+        const describe=(m)=>Math.abs(m.inwardPct)<1?'تقریباً روی محور':m.inwardPct>0?'تمایل تصویری به داخل':'تمایل تصویری به خارج';
+        values['انحراف زانوی چپ از محور ران تا مچ']=L.offsetPct.toFixed(1)+'٪ طول پا؛ '+describe(L);
+        values['انحراف زانوی راست از محور ران تا مچ']=R.offsetPct.toFixed(1)+'٪ طول پا؛ '+describe(R);
+        values['زاویه شکست محور زانوی چپ / راست']=L.breakAngle.toFixed(1)+'° / '+R.breakAngle.toFixed(1)+'°';
+        const flagged=L.offsetPct>4||R.offsetPct>4||L.breakAngle>5||R.breakAngle>5;
+        values['غربالگری راستای پا']=flagged
+          ? 'انحراف تصویری در محور یک یا هر دو پا دیده می‌شود؛ نیازمند بررسی دقیق‌تر'
+          : 'در این عکس انحراف واضحی از محور تخمینی دیده نشد';
+        findings.push('محور پاها: چپ '+describe(L)+' ('+L.offsetPct.toFixed(1)+'٪ انحراف جانبی)، راست '+describe(R)+' ('+R.offsetPct.toFixed(1)+'٪). این مقادیر هندسی و تصویری‌اند، نه تشخیص پای پرانتزی.');
+        findings.push(flagged
+          ? 'در محور تخمینی یک یا هر دو پا شکست/انحراف دیده شد. برای تعیین واقعی ژنوواروم یا ژنووالگوم، معاینه و در صورت صلاحدید پزشک رادیوگرافی ایستاده تمام‌قد لازم است.'
+          : 'در تصویر حاضر انحراف واضح محور دیده نشد؛ این نتیجه، وجود یا نبود انحراف استخوانی را رد یا تأیید نمی‌کند.');
+      }else{
+        values['غربالگری راستای پا']='قابل محاسبه نیست؛ طول یکی از محورهای پا کافی نیست';
+      }
     }else{
-      values['غربالگری ظاهری پای پرانتزی']='قابل تفسیر نیست؛ نقاط هر دو لگن، زانو و مچ کامل شناسایی نشدند';
-      findings.push('غربالگری پای پرانتزی قابل تفسیر نیست؛ نقاط هر دو سمت لگن، زانو و مچ کامل شناسایی نشدند. از روی این تصویر نتیجه‌گیری نمی‌شود.');
+      values['انحراف زانو از محور ران تا مچ']='قابل تفسیر نیست؛ اطمینان مدل به نقاط لگن، زانو یا مچ کافی نیست';
+      values['غربالگری راستای پا']='قابل تفسیر نیست؛ نقاط دو سمت باید با اطمینان کافی شناسایی شوند';
+      findings.push('راستای پا قابل محاسبه نیست؛ نقاط لگن، زانو و مچ باید واضح و با اطمینان کافی در عکس روبه‌رو دیده شوند.');
     }
    }else{
     if(p.leftEar&&p.leftShoulder&&p.leftHip){
@@ -378,7 +412,7 @@ $('analyze').onclick=async()=>{
   recommendations.push('BMR انرژی پایه در استراحت است؛ TDEE برآورد مصرف روزانه با ضریب فعالیت انتخابی است و مقدار دقیق آزمایشگاهی نیست.');
   recommendations.push('در صورت نداشتن منع پزشکی، به‌تدریج به حدود ۱۵۰ دقیقه فعالیت هوازی متوسط در هفته و تمرین قدرتی دست‌کم ۲ روز در هفته برسید.');
   if(findings.some(x=>x.includes('اختلاف ارتفاع دیده می‌شود')||x.includes('انحراف ظاهری')||x.includes('جلوآمدگی یا عقب‌رفتگی احتمالی')||x.includes('عدم تقارن احتمالی'))) recommendations.push('به‌دلیل عدم تقارن یا انحراف احتمالی، عکس استاندارد را تکرار کنید؛ اگر همراه درد یا محدودیت حرکت است، ارزیابی حضوری پزشک یا فیزیوتراپیست لازم است.');
-  if(findings.some(x=>x.includes('غربالگری پای پرانتزی'))) recommendations.push('این نسخه از تصویر برای تفسیر پای پرانتزی قابل اتکا نیست؛ نقاط تخمینی فقط برای نمایش هندسی‌اند. در صورت نگرانی، معاینه حضوری و در صورت تجویز پزشک تصویربرداری ایستاده مناسب‌تر است.');
+  if(findings.some(x=>x.includes('محور پاها:')||x.includes('راستای پا قابل محاسبه نیست'))) recommendations.push('محور پاها در این برنامه از نقاط تخمینی ران، زانو و مچ محاسبه می‌شود و غربالگری پزشکی نیست؛ برای تشخیص قطعی انحراف استخوانی، معاینه و در صورت نیاز تصویربرداری ایستاده تمام‌قد لازم است.');
   recommendations.push('برای پاسچر بهتر، هر ۳۰ تا ۶۰ دقیقه وقفه حرکتی کوتاه داشته باشید و تمرین‌های ملایم تقویت تنه و پشت را بدون ایجاد درد انجام دهید.');
   recommendationsEl.innerHTML=recommendations.map(x=>'<div class="finding neutral">'+x+'</div>').join('');
   combined+='\\n\\nپیشنهادهای قابل اجرا:\\n'+recommendations.map(x=>'• '+x).join('\\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
