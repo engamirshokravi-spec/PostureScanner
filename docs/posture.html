@@ -282,7 +282,7 @@ $('demo').onclick=()=>{setBodySchematic($('gender').value||'female');sample()};
 $('analyze').onclick=async()=>{
  const selected=['back','side'].filter(v=>images[v]);
  if(!selected.length){$('status').textContent='ابتدا عکس نمای پشت و/یا پهلو را انتخاب کنید.';return}
- if(selected.length<2){$('status').textContent='فعلاً فقط یک نما انتخاب شده است. برای تحلیل ترکیبی، عکس نمای دیگر را هم اضافه کنید.';return}
+ if(selected.length<2){$('status').textContent='یک عکس انتخاب شده است؛ تحلیل همین نما انجام می‌شود. برای گزارش کامل‌تر می‌توانید عکس پهلو را هم اضافه کنید.'}
  const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value),activityFactor=Number($('activity').value||1.2);
  if(!gender){$('status').textContent='جنسیت را انتخاب کنید.';return}
  if(!Number.isInteger(age)||age<18||age>100){$('status').textContent='برای این محاسبات بزرگسالان، سن را بین ۱۸ تا ۱۰۰ سال وارد کنید.';return}
@@ -331,7 +331,7 @@ $('analyze').onclick=async()=>{
       if(ankleGap<=8 && kneeGap>=ankleGap+2.5){
         values['غربالگری ظاهری پای پرانتزی']='احتمال الگوی فاصله‌دار بودن زانوها؛ نیازمند ارزیابی استاندارد';
         findings.push('غربالگری پای پرانتزی: فاصله مرکز زانوها از فاصله مرکز مچ‌ها بیشتر دیده می‌شود؛ این فقط یک نشانه تصویری اولیه است و تشخیص قطعی نیست.');
-      }else if(ankleGap>9){
+      }else if(ankleGap>8){
         values['غربالگری ظاهری پای پرانتزی']='نتیجه نامطمئن؛ قوزک‌های داخلی باید نزدیک هم باشند (فاصله تخمینی حداکثر ۸ سانتی‌متر)';
         findings.push('غربالگری پای پرانتزی: برای بررسی معتبرتر، عکس تمام‌قد کاملاً روبه‌رو با زانوهای صاف، کشکک‌ها رو به جلو و قوزک‌های داخلی نزدیک به هم لازم است.');
       }else{
