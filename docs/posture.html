@@ -96,7 +96,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <h2>۱) انتخاب تصویر و نما</h2>
 <p class="muted">برای اندازه‌گیری بهتر، تمام بدن از سر تا پا دیده شود؛ دوربین ثابت، روبه‌روی بدن و بدون زاویه باشد. لباس جذب و نور یکنواخت دقت تخمین را بهتر می‌کند.</p>
 <div class="actions">
-<label class="btn primary" for="fileBack">انتخاب عکس نمای پشت از گالری</label>
+<label class="btn primary" for="fileBack">انتخاب عکس روبه‌رو (برای بررسی زانو) یا پشت</label>
 <input id="fileBack" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
 <label class="btn primary" for="fileSide">انتخاب عکس نمای پهلو از گالری</label>
 <input id="fileSide" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
@@ -110,16 +110,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required><label for="activity">سطح فعالیت:</label><select id="activity"><option value="1.2">کم‌تحرک</option><option value="1.375">فعالیت سبک</option><option value="1.55">فعالیت متوسط</option><option value="1.725">فعالیت زیاد</option><option value="1.9">فعالیت بسیار زیاد</option></select>
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-<label for="view">نوع نما:</label><select id="view"><option value="back">پشت</option><option value="side">پهلو</option></select>
+<label for="view">نوع نما:</label><select id="view"><option value="back">روبه‌رو / پشت</option><option value="side">پهلو</option></select>
 <label for="scale">طول نشانگر مرجع (سانتی‌متر):</label><input id="scale" type="number" min="1" max="200" value="10" style="width:85px">
 </div>
-<video id="camera" playsinline autoplay muted></video><div id="previews"><div class="preview-box"><b>نمای پشت</b><img id="previewBack" alt="پیش‌نمایش نمای پشت"></div><div class="preview-box"><b>نمای پهلو</b><img id="previewSide" alt="پیش‌نمایش نمای پهلو"></div></div>
+<video id="camera" playsinline autoplay muted></video><div id="previews"><div class="preview-box"><b>نمای روبه‌رو / پشت</b><img id="previewBack" alt="پیش‌نمایش نمای روبه‌رو یا پشت"></div><div class="preview-box"><b>نمای پهلو</b><img id="previewSide" alt="پیش‌نمایش نمای پهلو"></div></div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
 <h2>۲) تحلیل وضعیت بدن</h2>
 <div class="actions"><button class="btn primary" id="analyze">تحلیل تصویر</button><button class="btn" id="demo">نمایش نمونه آزمایشی</button></div>
-<p class="muted" id="status">برای تحلیل ترکیبی، هر دو عکس پشت و پهلو را انتخاب کنید.</p>
+<p class="muted" id="status">برای تحلیل ترکیبی، عکس روبه‌رو (یا پشت) و عکس پهلو را انتخاب کنید.</p>
 <div class="note">کالیبراسیون: نشانگر با طول واقعی معلوم را در همان صفحه بدن و نزدیک بدن قرار دهید. نسخه فعلی اندازه‌های نسبی و زاویه‌های تقریبی را محاسبه می‌کند؛ عدد سانتی‌متری فقط وقتی معتبر است که نشانگر در تصویر قابل تشخیص و هم‌صفحه با بدن باشد.</div>
 </section>
 <section class="card" id="reportSection">
@@ -136,7 +136,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  </div>
  <div class="anatomy-grid">
   <article class="anatomy-card">
-   <div class="anatomy-heading"><b>نمای پشت</b><span>ارتفاع نقاط از سطح زمین</span></div>
+   <div class="anatomy-heading"><b>نمای روبه‌رو / پشت</b><span>راستای شانه، لگن و پاها</span></div>
    <div class="anatomy-figure"><svg viewBox="0 0 360 620" role="img" aria-label="شماتیک آناتومیک نمای پشت"><defs><linearGradient id="bodyShade" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d9bda8"/><stop offset=".48" stop-color="#b98f79"/><stop offset="1" stop-color="#805d50"/></linearGradient></defs><g id="backBody"></g><g id="backLines" fill="none" stroke="#59e0a3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></g><g id="backPointDots"></g></svg></div>
    <div class="point-list" id="backPointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
@@ -269,7 +269,7 @@ function appendMetricRows(view,values){
 function show(data,view){
 
  const rows=Object.entries(data.values);metricsEl.innerHTML=rows.map(([k,v])=>'<div class="metric"><span>'+k+'</span><b>'+v+'</b></div>').join('');
- lastReport='گزارش تخمینی پاسچر ('+(view==='back'?'نمای پشت':'نمای پهلو')+')\\n'+rows.map(([k,v])=>k+': '+v).join('\\n')+'\\n\\nاین گزارش تشخیص پزشکی نیست و به کیفیت عکس و تخمین نقاط بدن وابسته است.';
+ lastReport='گزارش تخمینی پاسچر ('+(view==='back'?'نمای روبه‌رو/پشت':'نمای پهلو')+')\\n'+rows.map(([k,v])=>k+': '+v).join('\\n')+'\\n\\nاین گزارش تشخیص پزشکی نیست و به کیفیت عکس و تخمین نقاط بدن وابسته است.';
  reportEl.textContent=lastReport;
 }
 function sample(){
@@ -328,15 +328,15 @@ $('analyze').onclick=async()=>{
       const kneeGap=distance(p.leftKnee,p.rightKnee),ankleGap=distance(p.leftAnkle,p.rightAnkle);
       values['فاصله مرکز دو زانو']=kneeGap.toFixed(1)+' cm (تخمینی)';
       values['فاصله مرکز دو مچ پا']=ankleGap.toFixed(1)+' cm (تخمینی)';
-      if(ankleGap<=9 && kneeGap>=ankleGap+3){
+      if(ankleGap<=8 && kneeGap>=ankleGap+2.5){
         values['غربالگری ظاهری پای پرانتزی']='احتمال الگوی فاصله‌دار بودن زانوها؛ نیازمند ارزیابی استاندارد';
         findings.push('غربالگری پای پرانتزی: فاصله مرکز زانوها از فاصله مرکز مچ‌ها بیشتر دیده می‌شود؛ این فقط یک نشانه تصویری اولیه است و تشخیص قطعی نیست.');
       }else if(ankleGap>9){
-        values['غربالگری ظاهری پای پرانتزی']='قابل ارزیابی مطمئن نیست؛ مچ‌ها به اندازه کافی نزدیک نیستند';
-        findings.push('غربالگری پای پرانتزی: برای بررسی معتبرتر، عکس روبه‌رو با زانوهای صاف و قوزک‌های داخلی نزدیک به هم لازم است.');
+        values['غربالگری ظاهری پای پرانتزی']='نتیجه نامطمئن؛ قوزک‌های داخلی باید نزدیک هم باشند (فاصله تخمینی حداکثر ۸ سانتی‌متر)';
+        findings.push('غربالگری پای پرانتزی: برای بررسی معتبرتر، عکس تمام‌قد کاملاً روبه‌رو با زانوهای صاف، کشکک‌ها رو به جلو و قوزک‌های داخلی نزدیک به هم لازم است.');
       }else{
-        values['غربالگری ظاهری پای پرانتزی']='الگوی واضحی در این عکس دیده نشد؛ ردکننده مشکل نیست';
-        findings.push('غربالگری پای پرانتزی: در این تصویر فاصله غیرمعمول واضحی بین زانوها نسبت به مچ‌ها دیده نشد؛ این نتیجه مشکل را رد نمی‌کند.');
+        values['غربالگری ظاهری پای پرانتزی']='نشانه تصویری کافی برای تأیید به دست نیامد؛ این نتیجه مشکل را رد نمی‌کند';
+        findings.push('غربالگری پای پرانتزی: اختلاف فاصله زانوها و مچ‌ها به آستانه غربالگری نرسید؛ به‌علت خطای تخمین نقاط، این نتیجه مشکل را رد نمی‌کند.');
       }
     }
    }else{
@@ -359,7 +359,7 @@ $('analyze').onclick=async()=>{
    }
    values['تعداد نقاط قابل استفاده']=Object.keys(p).length+' نقطه';
    appendMetricRows(view,values);
-   combined+='\n\n--- '+(view==='back'?'تحلیل نمای پشت':'تحلیل نمای پهلو')+' ---\n'+Object.entries(values).map(([k,v])=>k+': '+v).join('\n');
+   combined+='\n\n--- '+(view==='back'?'تحلیل نمای روبه‌رو/پشت':'تحلیل نمای پهلو')+' ---\n'+Object.entries(values).map(([k,v])=>k+': '+v).join('\n');
    allMetrics.push(...Object.entries(values).map(([k,v])=>[(view==='back'?'پشت · ':'پهلو · ')+k,v]));
 
   }
