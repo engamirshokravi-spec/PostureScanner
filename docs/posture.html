@@ -120,7 +120,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <h2>۲) تحلیل وضعیت بدن</h2>
 <div class="actions"><button class="btn primary" id="analyze">تحلیل تصویر</button><button class="btn" id="demo">نمایش نمونه آزمایشی</button></div>
 <p class="muted" id="status">برای تحلیل ترکیبی، عکس روبه‌رو (یا پشت) و عکس پهلو را انتخاب کنید.</p>
-<div class="note">کالیبراسیون: نشانگر با طول واقعی معلوم را در همان صفحه بدن و نزدیک بدن قرار دهید. نسخه فعلی اندازه‌های نسبی و زاویه‌های تقریبی را محاسبه می‌کند؛ عدد سانتی‌متری فقط وقتی معتبر است که نشانگر در تصویر قابل تشخیص و هم‌صفحه با بدن باشد.</div>
+<div class="note">برای کالیبراسیون دستی، دو سر نشانگر را روی تصویر لمس کنید. نشانگر باید نزدیک بدن و تقریباً هم‌صفحه با آن باشد. برای هر نما جداگانه کالیبره کنید. این کار مقیاس پیکسل به سانتی‌متر را تخمین می‌زند و خطای پرسپکتیو یا اختلاف فاصله عمقی را حذف نمی‌کند؛ بنابراین اندازه‌ها همچنان تقریبی‌اند.</div>
 </section>
 <section class="card" id="reportSection">
 <h2>۳) گزارش وضعیت بدن</h2>
@@ -207,7 +207,7 @@ async function loadPose(){
  return poseLandmarker;
 }
 function clearImage(){
- images={back:null,side:null};calibrations={back:null,side:null};calibrationMarks={back:[],side:[]};$('calibrationCanvas').width=1;$('calibrationCanvas').height=1;$('calibrationState').textContent='تصاویر و کالیبراسیون‌ها پاک شدند.';for(const v of ['back','side']){$('preview'+(v==='back'?'Back':'Side')).removeAttribute('src');$('preview'+(v==='back'?'Back':'Side')).style.display='none';if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
+ images={back:null,side:null};calibrations={back:null,side:null};calibrationMarks={back:[],side:[]};$('calibrationCanvas').width=1;$('calibrationCanvas').height=1;$('calibrationState').textContent='تصاویر و کالیبراسیون‌ها پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
  $('fileBack').value='';$('fileSide').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('status').textContent='هر دو تصویر پاک شدند. داده تصویری در برنامه نگهداری نمی‌شود.';
@@ -220,7 +220,7 @@ function loadGalleryImage(e,view){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
  const url=URL.createObjectURL(f);objectUrls[view]=url;const im=new Image();
- im.onload=()=>{images[view]=im;renderCalibrationImage(view);$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
+ im.onload=()=>{images[view]=im;calibrations[view]=null;calibrationMarks[view]=[];renderCalibrationImage(view);$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
  im.src=url;
 }
@@ -230,7 +230,7 @@ $('camBtn').onclick=async()=>{
  try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
-$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;renderCalibrationImage(view);$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
+$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;calibrations[view]=null;calibrationMarks[view]=[];renderCalibrationImage(view);$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
 function renderCalibrationImage(view){
  const canvas=$('calibrationCanvas'),im=images[view],ctx=canvas.getContext('2d');
