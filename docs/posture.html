@@ -153,7 +153,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
 </section>
-<section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار فقط غربالگری ظاهری است. از نمای پشت، تقارن ارتفاع شانه و لگن، فاصله مرکز دو زانو و مچ‌ها و یک غربالگری بسیار تقریبی برای الگوی پای پرانتزی بررسی می‌شود. برای بررسی پای پرانتزی، عکس روبه‌رو با زانوهای صاف و قوزک‌های داخلی نزدیک به هم لازم است؛ فاصله مرکز مچ‌ها فقط جانشین تقریبی تماس قوزک‌هاست و اندازه‌گیری بالینی محسوب نمی‌شود. عکس معمولی برای تشخیص اسکولیوز، چرخش مهره‌ها، کیفوز، لوردوز، چرخش لگن یا مشکلات کف پا کافی نیست. نقاط هوش مصنوعی تخمینی‌اند و زاویه دوربین، لباس و نحوه ایستادن بر نتیجه اثر می‌گذارند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
+<section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار فقط غربالگری ظاهری است. از نمای پشت، تقارن ارتفاع شانه و لگن، فاصله مرکز دو زانو و مچ‌ها و یک غربالگری بسیار تقریبی برای الگوی پای پرانتزی بررسی می‌شود. برای غربالگری تصویری راستای زانو، عکس تمام‌قد کاملاً روبه‌رو با هر دو پا و کف پاها در کادر، زانوهای صاف و کشکک‌ها رو به جلو لازم است. این الگوریتم فقط انحراف نقاط تخمینی زانو از خط ران تا مچ را می‌سنجد و تشخیص پزشکی یا اندازه‌گیری محور مکانیکی اندام نیست. عکس معمولی برای تشخیص اسکولیوز، چرخش مهره‌ها، کیفوز، لوردوز، چرخش لگن یا مشکلات کف پا کافی نیست. نقاط هوش مصنوعی تخمینی‌اند و زاویه دوربین، لباس و نحوه ایستادن بر نتیجه اثر می‌گذارند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -261,7 +261,7 @@ function drawPointReport(p,view,im,cmPerPx,floorY){
 function appendMetricRows(view,values){
  const list=$(view==='back'?'backPointLabels':'sidePointLabels');
  const keys=view==='back'
-  ? ['شیب خط شانه','اختلاف ارتفاع شانه‌ها','شیب خط لگن','اختلاف ارتفاع لگن','فاصله مرکز دو زانو','فاصله مرکز دو مچ پا','زاویه زانوی راست و چپ','غربالگری ظاهری پای پرانتزی']
+  ? ['شیب خط شانه','اختلاف ارتفاع شانه‌ها','شیب خط لگن','اختلاف ارتفاع لگن','زاویه زانوی راست و چپ','انحراف زانو چپ از محور ران تا مچ','انحراف زانو راست از محور ران تا مچ','غربالگری ظاهری پای پرانتزی']
   : ['جابه‌جایی افقی سر نسبت به شانه','انحراف تنه از راستای قائم','زاویه خمیدگی زانو در حالت ایستاده','زاویه خط شانه تا لگن','زاویه ران نسبت به قائم'];
  const extra=keys.filter(k=>values[k]!==undefined).map(k=>'<div class="point-row metric-row"><span>'+k+'</span><strong>'+values[k]+'</strong></div>').join('');
  if(extra)list.insertAdjacentHTML('beforeend',extra);
@@ -322,21 +322,42 @@ $('analyze').onclick=async()=>{
       values['زاویه زانوی راست و چپ']=left.toFixed(1)+'° / '+right.toFixed(1)+'°';
       findings.push('راستای اندام‌های تحتانی: '+(Math.abs(left-right)<8?'تقارن تقریبی دو سمت دیده می‌شود':'عدم تقارن احتمالی؛ نیازمند بررسی'));
     }
-    if(p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle){
-      const pxToCm=cmPerPx*im.naturalHeight;
-      const distance=(a,b)=>Math.hypot((a.x-b.x)*im.naturalWidth,(a.y-b.y)*im.naturalHeight)*pxToCm;
-      const kneeGap=distance(p.leftKnee,p.rightKnee),ankleGap=distance(p.leftAnkle,p.rightAnkle);
-      values['فاصله مرکز دو زانو']=kneeGap.toFixed(1)+' cm (تخمینی)';
-      values['فاصله مرکز دو مچ پا']=ankleGap.toFixed(1)+' cm (تخمینی)';
-      if(ankleGap<=8 && kneeGap>=ankleGap+2.5){
-        values['غربالگری ظاهری پای پرانتزی']='احتمال الگوی فاصله‌دار بودن زانوها؛ نیازمند ارزیابی استاندارد';
-        findings.push('غربالگری پای پرانتزی: فاصله مرکز زانوها از فاصله مرکز مچ‌ها بیشتر دیده می‌شود؛ این فقط یک نشانه تصویری اولیه است و تشخیص قطعی نیست.');
-      }else if(ankleGap>8){
-        values['غربالگری ظاهری پای پرانتزی']='نتیجه نامطمئن؛ قوزک‌های داخلی باید نزدیک هم باشند (فاصله تخمینی حداکثر ۸ سانتی‌متر)';
-        findings.push('غربالگری پای پرانتزی: برای بررسی معتبرتر، عکس تمام‌قد کاملاً روبه‌رو با زانوهای صاف، کشکک‌ها رو به جلو و قوزک‌های داخلی نزدیک به هم لازم است.');
+    if(p.leftHip&&p.rightHip&&p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle){
+      // Frontal screening: compare each knee with its own hip-to-ankle mechanical line.
+      // This is a rough image-based indicator, not a clinical mechanical-axis measurement.
+      const px=(q)=>({x:q.x*im.naturalWidth,y:q.y*im.naturalHeight});
+      const midHip=(px(p.leftHip).x+px(p.rightHip).x)/2;
+      const legDeviation=(hip,knee,ankle)=>{
+        const H=px(hip),K=px(knee),A=px(ankle);
+        const dy=A.y-H.y;
+        if(Math.abs(dy)<1)return null;
+        const t=(K.y-H.y)/dy;
+        const lineX=H.x+t*(A.x-H.x);
+        const legLength=Math.hypot(A.x-H.x,A.y-H.y);
+        const outward=H.x<midHip?-1:1;
+        return {ratio:((K.x-lineX)*outward)/Math.max(1,legLength),offsetCm:((K.x-lineX)*outward)*cmPerPx};
+      };
+      const L=legDeviation(p.leftHip,p.leftKnee,p.leftAnkle);
+      const R=legDeviation(p.rightHip,p.rightKnee,p.rightAnkle);
+      if(L&&R){
+        values['انحراف زانو چپ از محور ران تا مچ']=(L.offsetCm).toFixed(1)+' cm (تخمینی)';
+        values['انحراف زانو راست از محور ران تا مچ']=(R.offsetCm).toFixed(1)+' cm (تخمینی)';
+        const threshold=0.025;
+        const bothOut=L.ratio>threshold&&R.ratio>threshold;
+        const oneOut=(L.ratio>threshold)!==(R.ratio>threshold);
+        values['غربالگری ظاهری پای پرانتزی']=bothOut
+          ? 'انحراف رو به بیرون هر دو زانو در تصویر دیده می‌شود؛ نیازمند ارزیابی استاندارد'
+          : oneOut
+            ? 'عدم تقارن احتمالی در راستای یک زانو؛ نتیجه قطعی نیست'
+            : 'انحراف رو به بیرون واضحی در نقاط تخمینی دیده نشد؛ مشکل را رد نمی‌کند';
+        findings.push('غربالگری تصویری راستای زانو: '+(bothOut
+          ? 'هر دو زانو نسبت به خط تقریبی ران تا مچ به سمت بیرون جابه‌جا دیده می‌شوند.'
+          : oneOut
+            ? 'در یک سمت انحراف بیشتری دیده می‌شود؛ عکس و معاینه استاندارد لازم است.'
+            : 'انحراف رو به بیرون واضحی در نقاط تخمینی دیده نشد؛ این نتیجه پای پرانتزی را رد نمی‌کند.'));
       }else{
-        values['غربالگری ظاهری پای پرانتزی']='نشانه تصویری کافی برای تأیید به دست نیامد؛ این نتیجه مشکل را رد نمی‌کند';
-        findings.push('غربالگری پای پرانتزی: اختلاف فاصله زانوها و مچ‌ها به آستانه غربالگری نرسید؛ به‌علت خطای تخمین نقاط، این نتیجه مشکل را رد نمی‌کند.');
+        values['غربالگری ظاهری پای پرانتزی']='نامطمئن؛ نقاط ران، زانو و مچ هر دو پا باید واضح باشند';
+        findings.push('غربالگری پای پرانتزی انجام نشد: نقاط مفصل ران، زانو یا مچ پا در عکس به‌قدر کافی واضح نبودند.');
       }
     }
    }else{
