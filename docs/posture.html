@@ -40,6 +40,53 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:250px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
 @media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.metric-row{background:#fff!important;border-right-color:#9a6b22!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
 
+
+/* Professional report layout: line diagrams only */
+#backBody,#sideBody{display:none!important}
+.anatomy-figure{background-color:#f8fafc;background-image:linear-gradient(#dbe4ee 1px,transparent 1px),linear-gradient(90deg,#dbe4ee 1px,transparent 1px);background-size:22px 22px}
+.anatomy-figure svg{max-width:100%}
+.print-brand{display:flex;align-items:center;gap:12px;padding:12px 0 14px;border-bottom:2px solid #163b56}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#163b56;color:#fff;font:bold 24px Arial}
+.brand-copy{display:grid;line-height:1.45;flex:1}.brand-copy strong{font:800 15px Arial;letter-spacing:1.5px;color:#163b56}.brand-copy span{font-size:12px;color:#64748b}
+.brand-meta{display:grid;text-align:left;font-size:10px;color:#64748b}.brand-meta strong{font-size:11px;color:#163b56}
+.report-intro{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:12px 0 4px}.report-intro strong{font-size:17px;color:#163b56}.report-intro span{font-size:10px;color:#64748b}
+#reportTop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0 14px}
+.report-stat{border-radius:9px!important;padding:9px 10px!important;background:#f4f7fa!important;border:1px solid #dce5ed!important}
+.report-stat span{font-size:9px!important;color:#64748b!important}.report-stat strong{font-size:15px!important;color:#173c56!important}
+.anatomy-grid{gap:10px}
+.anatomy-card{background:#fff!important;border:1px solid #d8e1e9!important;border-radius:10px!important;padding:9px!important;box-shadow:none!important}
+.anatomy-heading b{color:#163b56!important;font-size:12px!important}.anatomy-heading span{color:#64748b!important}
+.anatomy-figure{height:245px!important;border:1px solid #dce5ed!important;border-radius:7px!important;margin:7px 0!important}
+.anatomy-figure svg{height:100%;width:100%}
+.point-list{gap:4px}.point-row{background:#f8fafc!important;border:1px solid #e1e8ef!important;padding:5px 6px!important;font-size:9px!important}
+.point-row span{color:#334155!important}.point-row strong{color:#0f6175!important;font-size:9px!important}
+.metric-row{background:#edf4f7!important;border-right:2px solid #d39a43!important}
+.section-subtitle{font-size:13px!important;font-weight:700;color:#163b56!important;border-bottom:1px solid #dce5ed;padding-bottom:5px;margin:13px 0 7px!important}
+.finding{background:#f8fafc!important;color:#243447!important;border:1px solid #e1e8ef!important;border-right:3px solid #d39a43!important;border-radius:6px!important;font-size:10px!important;line-height:1.8!important;padding:7px 9px!important;margin:5px 0!important}
+.finding.neutral{border-right-color:#1b8796!important}
+@media(max-width:620px){.print-brand{gap:8px}.report-intro{display:block}.report-intro span{display:block}.anatomy-grid{grid-template-columns:1fr}}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ html,body{background:#fff!important;color:#172b3b!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ header,footer,main>section:not(#reportSection),#reportSection .actions,#reportSection>h2,#reportSection>.muted{display:none!important}
+ main{display:block!important;max-width:none!important;margin:0!important;padding:0!important}
+ #reportSection{display:block!important;padding:0!important;margin:0!important;border:0!important;background:#fff!important}
+ #reportSection .report-overview{display:block!important}
+ .print-brand{display:flex!important}
+ .report-intro{display:flex!important}
+ #reportTop{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .anatomy-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .anatomy-card{break-inside:avoid!important}
+ .anatomy-figure{height:205px!important;background-color:#f8fafc!important}
+ #backBody,#sideBody{display:none!important}
+ #backLines,#sideLines{stroke:#087f8c!important}
+ .point-dot{fill:#087f8c!important;stroke:#fff!important;filter:none!important}
+ #findings,#recommendations{display:block!important}
+ .finding{break-inside:avoid!important}
+ .report-stat,.point-row{break-inside:avoid!important}
+ #reportSection:after{content:"این گزارش بر اساس تخمین نقاط بدن از تصاویر تهیه شده و تشخیص پزشکی نیست. در صورت درد یا نگرانی، ارزیابی حضوری متخصص ضروری است. | PostureScanner";display:block;margin-top:14px;padding-top:7px;border-top:1px solid #cbd5e1;color:#64748b;font-size:8pt}
+}
+
 </style>
 </head>
 <body>
@@ -78,6 +125,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <section class="card" id="reportSection">
 <h2>۳) گزارش وضعیت بدن</h2>
 <div class="report-overview">
+ <div class="print-brand">
+  <div class="brand-mark">P</div>
+  <div class="brand-copy"><strong>POSTURESCANNER</strong><span>گزارش ارزیابی راستای بدن</span></div>
+  <div class="brand-meta"><span>گزارش تحلیلی</span><strong id="reportDate">—</strong></div>
+ </div>
+ <div class="report-intro"><strong>ارزیابی وضعیت ظاهری بدن</strong><span>تحلیل تصویری دو نما · اندازه‌گیری‌های تخمینی · گزارش غیرتشخیصی</span></div>
  <div class="simple-stats" id="reportTop">
   <div class="report-stat"><span>جنسیت / سن</span><strong>—</strong></div><div class="report-stat"><span>قد</span><strong>—</strong></div><div class="report-stat"><span>وزن</span><strong>—</strong></div><div class="report-stat"><span>BMI</span><strong>—</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>—</strong></div><div class="report-stat"><span>متابولیسم پایه (BMR)</span><strong>—</strong></div>
  </div>
@@ -104,6 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
+if($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());
 let images={back:null,side:null},objectUrls={back:null,side:null},stream=null,poseLandmarker=null,lastReport='';
 function setBodySchematic(gender){
  const female=gender==='female',back=$('backBody'),side=$('sideBody');
