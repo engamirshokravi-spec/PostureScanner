@@ -323,30 +323,27 @@ $('analyze').onclick=async()=>{
       findings.push('راستای اندام‌های تحتانی: '+(Math.abs(left-right)<8?'تقارن تقریبی دو سمت دیده می‌شود':'عدم تقارن احتمالی؛ نیازمند بررسی'));
     }
     if(p.leftKnee&&p.rightKnee&&p.leftAnkle&&p.rightAnkle&&p.leftHip&&p.rightHip){
-      // Frontal photo screening: compare knee separation with ankle separation.
-      // This only works when the person stands straight with inner ankles close together.
+      // Show approximate landmark spacing, but do not infer genu varum from
+      // MediaPipe ankle-center points: they are not the medial malleoli.
       const px=q=>({x:q.x*im.naturalWidth,y:q.y*im.naturalHeight});
       const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
       const LK=px(p.leftKnee),RK=px(p.rightKnee),LA=px(p.leftAnkle),RA=px(p.rightAnkle);
       const LH=px(p.leftHip),RH=px(p.rightHip);
       const hipWidth=Math.max(1,dist(LH,RH));
-      const kneeGap=dist(LK,RK),ankleGap=dist(LA,RA);
-      const kneeNorm=kneeGap/hipWidth,ankleNorm=ankleGap/hipWidth;
-      const gapDifference=kneeNorm-ankleNorm;
-      values['فاصله نسبی بین زانوها']=(kneeNorm*100).toFixed(1)+'٪ عرض لگن';
+      const kneeNorm=dist(LK,RK)/hipWidth,ankleNorm=dist(LA,RA)/hipWidth;
+      values['فاصله نسبی بین نقاط تخمینی زانو']=(kneeNorm*100).toFixed(1)+'٪ عرض لگن';
       values['فاصله نسبی بین نقاط تخمینی مچ']=(ankleNorm*100).toFixed(1)+'٪ عرض لگن';
-      // Do not reject the photo based on ankle landmark spacing: pose landmarks
-      // mark approximate ankle centers, not the inner ankle bones that touch.
-      if(gapDifference>0.14){
-        values['غربالگری ظاهری پای پرانتزی']='فاصله نقاط زانو نسبت به نقاط مچ بیشتر است؛ فقط یک نشانه تصویری و غیرقطعی';
-        findings.push('فاصله نقاط تخمینی زانو نسبت به نقاط تخمینی مچ بیشتر است. مدل محل دقیق قوزک داخلی را مشخص نمی‌کند؛ این نتیجه فقط یک نشانه تصویری است و تشخیص پزشکی نیست.');
-      }else{
-        values['غربالگری ظاهری پای پرانتزی']='الگوی واضحی در این عکس دیده نشد؛ مشکل را رد نمی‌کند';
-        findings.push('در مقایسه نقاط تخمینی زانو و مچ، الگوی واضحی دیده نشد؛ عکس معمولی نمی‌تواند پای پرانتزی را رد کند.');
-      }
+      const required=[23,24,25,26,27,28];
+      const weak=required.some(i=>!lm[i]||((lm[i].visibility??0)<.5));
+      values['غربالگری ظاهری پای پرانتزی']=weak
+        ? 'قابل تفسیر نیست؛ اطمینان مدل به یک یا چند نقطه پا کافی نیست'
+        : 'قابل تفسیر نیست؛ نقاط مچ، قوزک داخلی را مشخص نمی‌کنند';
+      findings.push(weak
+        ? 'غربالگری پای پرانتزی قابل تفسیر نیست؛ اطمینان مدل به نقاط لگن، زانو یا مچ کافی نیست. نقاط قابل مشاهده فقط روی دیاگرام نمایش داده شده‌اند.'
+        : 'غربالگری پای پرانتزی از این تصویر قابل اتکا نیست. مدل نقاط تقریبی مرکز مچ را تخمین می‌زند، نه قوزک‌های داخلی؛ بنابراین فاصله زانو و مچ مبنای تشخیص قرار نگرفت. نقاط تخمینی روی دیاگرام نمایش داده شده‌اند.');
     }else{
-      values['غربالگری ظاهری پای پرانتزی']='نامطمئن؛ هر دو زانو، هر دو مچ و هر دو سمت لگن باید واضح باشند';
-      findings.push('غربالگری پای پرانتزی انجام نشد؛ نقاط لگن، زانو و مچ هر دو پا به‌قدر کافی شناسایی نشدند.');
+      values['غربالگری ظاهری پای پرانتزی']='قابل تفسیر نیست؛ نقاط هر دو لگن، زانو و مچ کامل شناسایی نشدند';
+      findings.push('غربالگری پای پرانتزی قابل تفسیر نیست؛ نقاط هر دو سمت لگن، زانو و مچ کامل شناسایی نشدند. از روی این تصویر نتیجه‌گیری نمی‌شود.');
     }
    }else{
     if(p.leftEar&&p.leftShoulder&&p.leftHip){
@@ -381,7 +378,7 @@ $('analyze').onclick=async()=>{
   recommendations.push('BMR انرژی پایه در استراحت است؛ TDEE برآورد مصرف روزانه با ضریب فعالیت انتخابی است و مقدار دقیق آزمایشگاهی نیست.');
   recommendations.push('در صورت نداشتن منع پزشکی، به‌تدریج به حدود ۱۵۰ دقیقه فعالیت هوازی متوسط در هفته و تمرین قدرتی دست‌کم ۲ روز در هفته برسید.');
   if(findings.some(x=>x.includes('اختلاف ارتفاع دیده می‌شود')||x.includes('انحراف ظاهری')||x.includes('جلوآمدگی یا عقب‌رفتگی احتمالی')||x.includes('عدم تقارن احتمالی'))) recommendations.push('به‌دلیل عدم تقارن یا انحراف احتمالی، عکس استاندارد را تکرار کنید؛ اگر همراه درد یا محدودیت حرکت است، ارزیابی حضوری پزشک یا فیزیوتراپیست لازم است.');
-  if(findings.some(x=>x.includes('پای پرانتزی'))) recommendations.push('غربالگری پای پرانتزی از عکس معمولی قطعی نیست؛ برای سنجش بهتر، عکس روبه‌رو با زانوهای صاف و قوزک‌های داخلی نزدیک به هم و در صورت نگرانی معاینه حضوری لازم است.');
+  if(findings.some(x=>x.includes('غربالگری پای پرانتزی'))) recommendations.push('این نسخه از تصویر برای تفسیر پای پرانتزی قابل اتکا نیست؛ نقاط تخمینی فقط برای نمایش هندسی‌اند. در صورت نگرانی، معاینه حضوری و در صورت تجویز پزشک تصویربرداری ایستاده مناسب‌تر است.');
   recommendations.push('برای پاسچر بهتر، هر ۳۰ تا ۶۰ دقیقه وقفه حرکتی کوتاه داشته باشید و تمرین‌های ملایم تقویت تنه و پشت را بدون ایجاد درد انجام دهید.');
   recommendationsEl.innerHTML=recommendations.map(x=>'<div class="finding neutral">'+x+'</div>').join('');
   combined+='\\n\\nپیشنهادهای قابل اجرا:\\n'+recommendations.map(x=>'• '+x).join('\\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
