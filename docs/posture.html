@@ -14,7 +14,7 @@ h2{font-size:16px;margin:0 0 10px}.muted{color:var(--muted);font-size:12px}
 input,select{font:inherit;color:var(--text);background:#0e1928;border:1px solid var(--line);border-radius:10px;padding:10px;max-width:100%}
 .file-picker{display:block;width:100%;min-height:48px;cursor:pointer;background:#087e91;border-color:#159caf}
 #previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px} .preview-box{min-width:0;background:#080e17;border:1px solid var(--line);border-radius:12px;padding:8px}.preview-box img{width:100%;max-height:340px;object-fit:contain;display:none}.preview-box b{font-size:12px;color:var(--muted)}
-#camera{width:100%;border-radius:12px;display:none;background:#05090e;max-height:440px;object-fit:contain}
+#camera{width:1px;height:1px;position:absolute;left:-9999px;opacity:0;pointer-events:none}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:10px;background:#0e1928;border:1px solid var(--line);border-radius:12px}.metric b{display:block;font-size:19px;color:var(--cyan);direction:ltr;text-align:right}.metric span{font-size:12px;color:var(--muted)}
 canvas{width:100%;background:#08111d;border-radius:12px;display:block}#calibrationCanvas{background:#f8fafc;border:1px solid var(--line);width:auto;max-width:100%;height:auto;max-height:380px;object-fit:contain;touch-action:manipulation;cursor:crosshair;margin:8px auto 0}.calibration-box{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0e1928}.visual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.visual-card{border:1px solid var(--line);border-radius:12px;padding:10px;background:#0e1928;min-width:0}.visual-card h3{font-size:13px;margin:0 0 8px}.report-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.report-stat{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0e1928}.report-stat span{display:block;font-size:11px;color:var(--muted)}.report-stat strong{font-size:20px;color:var(--cyan)}.finding{padding:10px 12px;margin:8px 0;border-right:3px solid var(--orange);background:#0e1928;border-radius:8px;font-size:13px}.finding.neutral{border-color:var(--cyan)}.section-subtitle{font-size:13px;color:var(--muted);margin:14px 0 8px}
 .simple-report{display:grid;grid-template-columns:1fr .9fr;gap:18px;align-items:center;background:radial-gradient(ellipse at 50% 25%,#24445b 0,#13283b 43%,#0b1421 100%);border:1px solid #36536b;border-radius:20px;padding:18px;box-shadow:0 16px 36px #0005}.human-panel{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative}.human-panel svg{filter:drop-shadow(0 16px 18px #0005)}.simple-stats{display:grid;gap:12px}.simple-stats .report-stat{padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#192b40,#101b2a)}.finding{padding:10px 12px;margin:8px 0;border-right:3px solid var(--orange);background:#0e1928;border-radius:8px;font-size:14px}.finding.neutral{border-color:var(--cyan)}
@@ -111,16 +111,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <label for="view">نوع نما:</label><select id="view"><option value="back">روبه‌رو / پشت</option><option value="side">پهلو</option></select>
-<label for="scale">طول نشانگر مرجع (سانتی‌متر):</label><input id="scale" type="number" min="1" max="200" value="10" style="width:85px">
+<!-- کالیبراسیون به‌صورت خودکار از قد و نقاط تخمینی بدن انجام می‌شود. -->
 </div>
-<div class="calibration-box"><b>کالیبراسیون دستی هر نما</b><p class="muted">پس از انتخاب عکس، دو سر نشانگر واقعی را روی تصویر لمس کنید. طول نشانگر را در کادر بالا وارد کنید. تصویر فقط برای تعیین مقیاس روی همین صفحه نمایش داده می‌شود و وارد گزارش نمی‌شود.</p><canvas id="calibrationCanvas" aria-label="برای تعیین دو سر نشانگر، دو نقطه روی تصویر لمس کنید"></canvas><div class="actions" style="margin-top:8px"><button class="btn" id="resetCalibration">پاک‌کردن کالیبراسیون این نما</button></div><div class="muted" id="calibrationState">ابتدا عکس یک نما را انتخاب کنید؛ سپس دو سر نشانگر را مشخص کنید.</div></div><video id="camera" playsinline autoplay muted></video><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
+<div class="muted" id="calibrationState">مقیاس تصویر به‌صورت خودکار و با استفاده از قد واردشده تخمین زده می‌شود.</div><video id="camera" playsinline autoplay muted></video><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
 <h2>۲) تحلیل وضعیت بدن</h2>
 <div class="actions"><button class="btn primary" id="analyze">تحلیل تصویر</button><button class="btn" id="demo">نمایش نمونه آزمایشی</button></div>
 <p class="muted" id="status">برای تحلیل ترکیبی، عکس روبه‌رو (یا پشت) و عکس پهلو را انتخاب کنید.</p>
-<div class="note">برای کالیبراسیون دستی، دو سر نشانگر را روی تصویر لمس کنید. نشانگر باید نزدیک بدن و تقریباً هم‌صفحه با آن باشد. برای هر نما جداگانه کالیبره کنید. این کار مقیاس پیکسل به سانتی‌متر را تخمین می‌زند و خطای پرسپکتیو یا اختلاف فاصله عمقی را حذف نمی‌کند؛ بنابراین اندازه‌ها همچنان تقریبی‌اند.</div>
+<div class="note">کالیبراسیون خودکار بر اساس قد واردشده و تخمین نقاط سر و مچ پا انجام می‌شود. به‌علت زاویه دوربین، پوشیدگی اندام‌ها و پرسپکتیو، اندازه‌های سانتی‌متری تقریبی‌اند.</div>
 </section>
 <section class="card" id="reportSection">
 <h2>۳) گزارش وضعیت بدن</h2>
@@ -159,7 +159,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 const $=id=>document.getElementById(id);
 if($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());
 let images={back:null,side:null},objectUrls={back:null,side:null},stream=null,poseLandmarker=null,lastReport='';
-let calibrations={back:null,side:null},calibrationMarks={back:[],side:[]},calibrationRenderScale=1;
+let calibrations={back:null,side:null};
 function setBodySchematic(gender){
  const female=gender==='female',back=$('backBody'),side=$('sideBody');
  if(!back||!side)return;
@@ -207,7 +207,7 @@ async function loadPose(){
  return poseLandmarker;
 }
 function clearImage(){
- images={back:null,side:null};calibrations={back:null,side:null};calibrationMarks={back:[],side:[]};$('calibrationCanvas').width=1;$('calibrationCanvas').height=1;$('calibrationState').textContent='تصاویر و کالیبراسیون‌ها پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
+ images={back:null,side:null};calibrations={back:null,side:null};$('calibrationState').textContent='تصاویر و داده‌های موقت پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
  $('fileBack').value='';$('fileSide').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('status').textContent='هر دو تصویر پاک شدند. داده تصویری در برنامه نگهداری نمی‌شود.';
@@ -220,50 +220,28 @@ function loadGalleryImage(e,view){
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
  $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
  const url=URL.createObjectURL(f);objectUrls[view]=url;const im=new Image();
- im.onload=()=>{images[view]=im;calibrations[view]=null;calibrationMarks[view]=[];renderCalibrationImage(view);$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
+ im.onload=()=>{images[view]=im;calibrations[view]=null;$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
  im.src=url;
 }
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
 $('camBtn').onclick=async()=>{
- try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='block';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
+ try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='none';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
  catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
 };
-$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;calibrations[view]=null;calibrationMarks[view]=[];renderCalibrationImage(view);$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
+$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;calibrations[view]=null;$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
-function renderCalibrationImage(view){
- const canvas=$('calibrationCanvas'),im=images[view],ctx=canvas.getContext('2d');
- if(!im){canvas.width=1;canvas.height=1;$('calibrationState').textContent='برای نمای '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' هنوز تصویری انتخاب نشده است.';return}
- calibrationRenderScale=Math.min(1,1000/im.naturalWidth,600/im.naturalHeight);
- canvas.width=Math.max(1,Math.round(im.naturalWidth*calibrationRenderScale));
- canvas.height=Math.max(1,Math.round(im.naturalHeight*calibrationRenderScale));
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);
- const marks=calibrationMarks[view]||[];
- ctx.lineWidth=Math.max(2,canvas.width/250);ctx.strokeStyle='#e11d48';ctx.fillStyle='#e11d48';
- marks.forEach((p,i)=>{const x=p.x*calibrationRenderScale,y=p.y*calibrationRenderScale;ctx.beginPath();ctx.arc(x,y,Math.max(5,canvas.width/100),0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold '+Math.max(12,canvas.width/45)+'px Arial';ctx.fillText(String(i+1),x+8,y-8);ctx.fillStyle='#e11d48'});
- if(marks.length===2){const a=marks[0],b=marks[1];ctx.beginPath();ctx.moveTo(a.x*calibrationRenderScale,a.y*calibrationRenderScale);ctx.lineTo(b.x*calibrationRenderScale,b.y*calibrationRenderScale);ctx.stroke()}
- const c=calibrations[view];
- $('calibrationState').textContent=c?'کالیبراسیون '+(view==='back'?'نمای روبه‌رو / پشت':'نمای پهلو')+' ثبت شد: '+c.markerCm+' سانتی‌متر؛ '+c.pxPerCm.toFixed(2)+' پیکسل بر سانتی‌متر.':'دو سر نشانگر را روی تصویر لمس کنید؛ نقطه اول و دوم باید دو انتهای واقعی نشانگر باشند.';
-}
-$('calibrationCanvas').addEventListener('pointerdown',e=>{
- const view=$('view').value,im=images[view],canvas=$('calibrationCanvas');
- if(!im){$('calibrationState').textContent='ابتدا عکس همین نما را انتخاب کنید.';return}
- const rect=canvas.getBoundingClientRect();
- const x=(e.clientX-rect.left)*canvas.width/rect.width/calibrationRenderScale;
- const y=(e.clientY-rect.top)*canvas.height/rect.height/calibrationRenderScale;
- if(!calibrationMarks[view]||calibrationMarks[view].length>=2){calibrationMarks[view]=[];calibrations[view]=null}
- calibrationMarks[view].push({x,y});
- if(calibrationMarks[view].length===2){
-  const [a,b]=calibrationMarks[view],pxLen=Math.hypot(b.x-a.x,b.y-a.y),cm=Number($('scale').value);
-  if(!Number.isFinite(cm)||cm<=0||pxLen<5){calibrationMarks[view]=[];$('calibrationState').textContent='طول نشانگر یا فاصله دو نقطه معتبر نیست؛ دوباره انتخاب کنید.'}
-  else{calibrations[view]={cmPerPx:cm/pxLen,pxPerCm:pxLen/cm,markerCm:cm};}
- }
- renderCalibrationImage(view);
-});
-$('view').addEventListener('change',()=>renderCalibrationImage($('view').value));
-$('resetCalibration').onclick=()=>{const v=$('view').value;calibrations[v]=null;calibrationMarks[v]=[];renderCalibrationImage(v)};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+function autoCalibrate(lm,im,heightCm,view){
+ const nose=lm?.[0],left=lm?.[27],right=lm?.[28];
+ if(!nose||!left||!right||(nose.visibility??0)<.45||(left.visibility??0)<.45||(right.visibility??0)<.45)return null;
+ const floorY=Math.max(left.y,right.y),headToFloor=(floorY-nose.y)*im.naturalHeight;
+ if(!Number.isFinite(headToFloor)||headToFloor<im.naturalHeight*.35)return null;
+ // Nose-to-floor is approximately 94% of standing height; this is a rough image scale, not a clinical measurement.
+ const estimatedBodyPixels=headToFloor/.94,cmPerPx=heightCm/estimatedBodyPixels;
+ return Number.isFinite(cmPerPx)&&cmPerPx>0?{cmPerPx,pxPerCm:1/cmPerPx,method:'قد واردشده + نقاط تخمینی سر و مچ پا'}:null;
+}
 function drawPointReport(p,view,im,cmPerPx,floorY){
  const back=view==='back',dots=$(back?'backPointDots':'sidePointDots'),list=$(back?'backPointLabels':'sidePointLabels');
  const defs=back?[['leftShoulder','شانه چپ'],['rightShoulder','شانه راست'],['leftHip','لگن چپ'],['rightHip','لگن راست'],['leftKnee','زانو چپ'],['rightKnee','زانو راست'],['leftAnkle','مچ پای چپ'],['rightAnkle','مچ پای راست']]:[['leftEar','گوش'],['leftShoulder','شانه'],['leftHip','لگن'],['leftKnee','زانو'],['leftAnkle','مچ پا']];
@@ -355,11 +333,11 @@ $('analyze').onclick=async()=>{
    const values={},topY=(p.leftEar&&p.rightEar)?Math.min(p.leftEar.y,p.rightEar.y):(lm[0]?.visibility>.25?lm[0].y:Math.min(...Object.values(p).map(q=>q.y)));
    const bottomY=Math.max(p.leftAnkle?.y??0,p.rightAnkle?.y??0);
    if(!(bottomY>topY)){combined+='\n\n'+(view==='back'?'نمای پشت':'نمای پهلو')+': سر و مچ پا برای مقیاس قابل تشخیص نبودند.';continue}
-   const cmPerPx=calibrations[view]?.cmPerPx??null;
+   const autoScale=autoCalibrate(lm,im,heightCm,view);calibrations[view]=autoScale;const cmPerPx=autoScale?.cmPerPx??null;
    drawPointReport(p,view,im,cmPerPx,bottomY);
    const pointNames={leftEar:'ارتفاع گوش',leftShoulder:'ارتفاع شانه چپ',rightShoulder:'ارتفاع شانه راست',leftHip:'ارتفاع لگن چپ',rightHip:'ارتفاع لگن راست',leftKnee:'ارتفاع زانوی چپ',rightKnee:'ارتفاع زانوی راست',leftAnkle:'ارتفاع مچ پای چپ',rightAnkle:'ارتفاع مچ پای راست'};
    for(const [key,label] of Object.entries(pointNames)){if(p[key]){const rel=Math.max(0,(bottomY-p[key].y)*100);values[label+' از کف']=cmPerPx?(Math.max(0,(bottomY-p[key].y)*im.naturalHeight*cmPerPx)).toFixed(1)+' cm (کالیبره‌شده، تقریبی)':rel.toFixed(1)+'٪ ارتفاع تصویر (نسبی)';}}
-   values['مقیاس اندازه‌گیری']=cmPerPx?('کالیبره‌شده با نشانگر '+calibrations[view].markerCm+' cm؛ '+(1/cmPerPx).toFixed(2)+' پیکسل بر سانتی‌متر'):'کالیبراسیون انجام نشده؛ فقط اندازه‌های نسبی معتبرند';
+   values['مقیاس اندازه‌گیری']=cmPerPx?('تخمین خودکار بر اساس قد واردشده؛ '+(1/cmPerPx).toFixed(2)+' پیکسل بر سانتی‌متر'):'تخمین مقیاس ممکن نشد؛ فقط اندازه‌های نسبی قابل گزارش‌اند';
    if(view==='back'){
     if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
     if(p.leftHip&&p.rightHip){const tilt=Math.abs(deg(p.leftHip,p.rightHip));values['شیب خط لگن']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع لگن: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
@@ -450,7 +428,7 @@ $('analyze').onclick=async()=>{
   combined+='\\n\\nپیشنهادهای قابل اجرا:\\n'+recommendations.map(x=>'• '+x).join('\\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
-  const calibratedViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. نماهای کالیبره‌شده: '+(calibratedViews.length?calibratedViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'هیچ‌کدام؛ اندازه‌ها نسبی هستند')+'.';
+  const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
 $('pdfReport').onclick=()=>{
