@@ -91,6 +91,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 }
 
 
+.file-picker-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 .camera-launch{background:#087f8c!important;color:white!important}
 .capture-modal{position:fixed;inset:0;z-index:9999;background:#07111eeF;display:none;overflow:auto;padding:16px;align-items:center;justify-content:center}
 .capture-modal.open{display:flex}
@@ -155,10 +156,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <p class="muted">برای اندازه‌گیری بهتر، تمام بدن از سر تا پا دیده شود؛ دوربین ثابت، روبه‌روی بدن و بدون زاویه باشد. لباس جذب و نور یکنواخت دقت تخمین را بهتر می‌کند.</p>
 <div class="actions">
 <button class="btn camera-launch" id="openCamera">فعال‌کردن دوربین و راهنمای عکاسی</button>
-<label class="btn primary" for="fileBack">انتخاب عکس روبه‌رو (برای بررسی زانو) یا پشت</label>
-<input id="fileBack" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
-<label class="btn primary" for="fileSide">انتخاب عکس نمای پهلو از گالری</label>
-<input id="fileSide" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
+<button class="btn primary" type="button" id="fileBackBtn">انتخاب عکس روبه‌رو / پشت</button>
+<input id="fileBack" class="file-picker-input" type="file" accept="image/*">
+<button class="btn primary" type="button" id="fileSideBtn">انتخاب عکس نمای پهلو</button>
+<input id="fileSide" class="file-picker-input" type="file" accept="image/*">
 
 <button class="btn warn" id="clearBtn">پاک‌کردن تصویر</button>
 </div>
@@ -276,7 +277,8 @@ function clearImage(){
 }
 function loadGalleryImage(e,view){
  const f=e.target.files?.[0];if(!f)return;
- if(!f.type.startsWith('image/')){alert('فایل تصویر معتبر انتخاب کنید.');e.target.value='';return}
+ if(!f.type.startsWith('image/')&&!/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name)){alert('این فایل تصویر شناخته‌شده‌ای نیست. یک عکس JPG یا PNG انتخاب کنید.');e.target.value='';return}
+ if(f.size>25*1024*1024){alert('حجم عکس بیشتر از ۲۵ مگابایت است. لطفاً عکس کوچک‌تری انتخاب کنید.');e.target.value='';return}
  $('view').value=view;
  if(objectUrls[view])URL.revokeObjectURL(objectUrls[view]);
  images[view]=null;calibrations[view]=null;
@@ -386,6 +388,8 @@ $('captureFrame').onclick=async()=>{
  }catch(e){$('captureStatus').textContent='بررسی تصویر انجام نشد: '+e.message}
  finally{captureCountdownActive=false;btn.disabled=false;btn.textContent='ثبت فریم و بررسی'}
 };
+$('fileBackBtn').addEventListener('click',()=>{$('fileBack').click()});
+$('fileSideBtn').addEventListener('click',()=>{$('fileSide').click()});
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
