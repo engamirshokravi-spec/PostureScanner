@@ -119,6 +119,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  .report-photo-reference[hidden]{display:none!important}
  .report-photo-reference img{max-height:300px!important;max-width:100%!important}
 }
+
+/* Crop the shared reference sheet: female is on the left, male on the right. */
+.gender-crop{position:relative;width:min(100%,190px);aspect-ratio:.475;overflow:hidden;margin:8px auto 2px;background:#f8fafc;border:1px solid #dce5ed;border-radius:8px}
+.report-photo-reference .gender-crop img{position:absolute;top:0;width:200%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;display:block}
+.gender-crop.gender-female img{left:0;right:auto}
+.gender-crop.gender-male img{right:0;left:auto}
+@media print{.gender-crop{width:165px!important;break-inside:avoid!important}.report-photo-reference .gender-crop img{max-width:none!important;max-height:none!important}}
 </style>
 </head>
 <body>
@@ -165,14 +172,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  </div>
  <div class="report-intro"><strong>ارزیابی وضعیت ظاهری بدن</strong><span>تحلیل تصویری دو نما · اندازه‌گیری‌های تخمینی · گزارش غیرتشخیصی</span></div>
  <section class="report-photo-reference" id="maleReportPhoto" hidden>
-  <div class="report-photo-heading">عکس مرجع مردانه با پوشش معمولی</div>
-  <img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Bodymorphproj_DanielMMS_modB001_20211025_pos01.jpg" alt="عکس واقعی مرد بالغ با تی‌شرت و شلوار، ایستاده از روبه‌رو">
-  <small>عکس مرجع آموزشی عمومی؛ تی‌شرت و شلوار، ایستاده از روبه‌رو · عکاس: DanielMMS · مجوز CC BY-SA 4.0</small>
+  <div class="report-photo-heading">الگوی مرجع مردانه · نمای روبه‌رو و پهلو</div>
+  <div class="gender-crop gender-male"><img src="posture-reference.png" alt="الگوی مرجع مردانه با خطوط راهنمای اندازه‌گیری در نمای روبه‌رو و پهلو"></div>
+  <small>نیمه مردانه تصویر مرجع پروژه؛ خطوط و نقاط قرمز و زرد برای راهنمای مشاهده‌اند و اندازه‌گیری خودکار محسوب نمی‌شوند.</small>
  </section>
  <section class="report-photo-reference" id="femaleReportPhoto" hidden>
-  <div class="report-photo-heading">عکس مرجع زنانه با پوشش ورزشی</div>
-  <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/Woman_in_black%2C_blue%2C_and_white_leggings.jpg" alt="عکس واقعی زن بالغ با نیم‌تنه ورزشی و لگ ورزشی، ایستاده از روبه‌رو">
-  <small>عکس مرجع آموزشی عمومی؛ نیم‌تنه ورزشی و لگ، ایستاده از روبه‌رو · عکاس: Angela Corrado · مجوز CC BY 3.0</small>
+  <div class="report-photo-heading">الگوی مرجع زنانه · نمای روبه‌رو و پهلو</div>
+  <div class="gender-crop gender-female"><img src="posture-reference.png" alt="الگوی مرجع زنانه با خطوط راهنمای اندازه‌گیری در نمای روبه‌رو و پهلو"></div>
+  <small>نیمه زنانه تصویر مرجع پروژه؛ خطوط و نقاط قرمز و زرد برای راهنمای مشاهده‌اند و اندازه‌گیری خودکار محسوب نمی‌شوند.</small>
  </section>
 
  <div class="simple-stats" id="reportTop">
