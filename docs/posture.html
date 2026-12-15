@@ -563,10 +563,13 @@ $('analyze').onclick=async()=>{
  if(!Number.isInteger(age)||age<18||age>100){$('status').textContent='برای این محاسبات بزرگسالان، سن را بین ۱۸ تا ۱۰۰ سال وارد کنید.';return}
  if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
  if(!Number.isFinite(weightKg)||weightKg<2||weightKg>300){$('status').textContent='وزن را بین ۲ تا ۳۰۰ کیلوگرم وارد کنید.';return}
+ if(waistCm!==null&&(!Number.isFinite(waistCm)||waistCm<30||waistCm>200)){$('status').textContent='دور کمر را بین ۳۰ تا ۲۰۰ سانتی‌متر وارد کنید یا خالی بگذارید.';return}
  try{
   const detector=await loadPose(),bmi=weightKg/Math.pow(heightCm/100,2);
   const bmr=10*weightKg+6.25*heightCm-5*age+(gender==='male'?5:-161),tdee=bmr*activityFactor;
   const minWeight=18.5*Math.pow(heightCm/100,2),maxWeight=24.9*Math.pow(heightCm/100,2);
+  const waistRatio=waistCm===null?null:waistCm/heightCm;
+  const waistAssessment=waistRatio===null?'ثبت نشده':waistRatio<0.4?'کمتر از محدوده معمول غربالگری':waistRatio<0.5?'در محدوده مطلوب غربالگری':waistRatio<0.6?'افزایش‌یافته؛ توجه به ریسک متابولیک':'بالا؛ ریسک متابولیک بیشتر';
   updateReportPhoto();
   const personName=$('personName').value.trim();
   if(!personName){$('status').textContent='نام و نام خانوادگی را وارد کنید.';return}
