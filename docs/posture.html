@@ -312,10 +312,22 @@ function validateCapturedPose(lm,view){
  if(view==='back'&&Math.abs(lm[11].y-lm[12].y)>.16)return {ok:false,reason:'شانه‌ها خیلی کج دیده می‌شوند؛ گوشی را صاف و هم‌ارتفاع لگن قرار دهید و مستقیم بایستید.'};
  return {ok:true,reason:'تصویر از نظر شناسایی نقاط اصلی و کامل‌بودن کادر تأیید شد.'};
 }
+let captureCountdownActive=false;
 $('captureFrame').onclick=async()=>{
  if(!video.videoWidth){$('captureStatus').textContent='تصویر زنده هنوز آماده نیست.';return}
- const view=$('captureView').value,btn=$('captureFrame');btn.disabled=true;btn.textContent='در حال بررسی...';
+ if(captureCountdownActive)return;
+ const view=$('captureView').value,btn=$('captureFrame');
+ captureCountdownActive=true;btn.disabled=true;
  try{
+  for(let remaining=5;remaining>=1;remaining--){
+   if(!modal.classList.contains('open')||!cameraStream)throw new Error('فرآیند ثبت تصویر متوقف شد.');
+   $('captureStatus').textContent='📸 آماده ثبت تصویر... '+remaining+' ثانیه؛ ثابت بایستید و تمام بدن را داخل کادر نگه دارید.';
+   btn.textContent='ثبت تصویر تا '+remaining+' ثانیه دیگر';
+   await new Promise(resolve=>setTimeout(resolve,1000));
+  }
+  if(!modal.classList.contains('open')||!cameraStream||!video.videoWidth)throw new Error('دوربین پیش از ثبت تصویر بسته یا قطع شد.');
+  $('captureStatus').textContent='در حال ثبت و بررسی فریم...';
+  btn.textContent='در حال بررسی...';
   const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);
   const detector=await loadPose(),result=detector.detect(c),lm=result.landmarks?.[0];
   const check=validateCapturedPose(lm,view);
@@ -323,11 +335,11 @@ $('captureFrame').onclick=async()=>{
   const im=new Image();im.src=c.toDataURL('image/jpeg',.9);await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject});
   if(objectUrls[view])URL.revokeObjectURL(objectUrls[view]);objectUrls[view]=null;
   images[view]=im;calibrations[view]=null;$('view').value=view;setCaptureCheck(view,true);
-  $('imageState').textContent='✓ نمای '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت و از نظر نقاط اصلی تأیید شد.';
+  $('imageState').textContent='✓ نمای '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت و از نظر نقاط اصلی تأیید شد. تصویر در صفحه نمایش داده نمی‌شود.';
   if(view==='back'){$('captureStatus').textContent='✓ نمای روبه‌رو / پشت تأیید شد. حالا از فهرست، «پهلو» را انتخاب کنید و همین کار را تکرار کنید.';$('captureView').value='side';updateCaptureGuide()}
   else{$('captureStatus').textContent='✓ هر دو نما ثبت و بررسی شدند. می‌توانید پنجره دوربین را ببندید و تحلیل نهایی را اجرا کنید.'}
  }catch(e){$('captureStatus').textContent='بررسی تصویر انجام نشد: '+e.message}
- finally{btn.disabled=false;btn.textContent='ثبت فریم و بررسی'}
+ finally{captureCountdownActive=false;btn.disabled=false;btn.textContent='ثبت فریم و بررسی'}
 };
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
