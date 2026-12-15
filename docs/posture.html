@@ -276,11 +276,29 @@ function updateCaptureGuide(){
 }
 function setCaptureCheck(view,ok){const el=$(view==='back'?'frontCheck':'sideCheck');el.classList.toggle('ok',ok);el.textContent=(ok?'✓ ':'○ ')+(view==='back'?'نمای روبه‌رو / پشت':'نمای پهلو')}
 function closeCapture(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}video.srcObject=null;modal.classList.remove('open')}
+function cameraErrorMessage(e){
+ const name=e?.name||'UnknownError';
+ if(!window.isSecureContext)return 'این صفحه در محیط امن اجرا نشده است. لینک HTTPS را مستقیماً در Chrome باز کنید؛ داخل بعضی مرورگرهای داخلی دوربین مجاز نیست.';
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return 'این مرورگر دسترسی دوربین را پشتیبانی نمی‌کند. صفحه را با Chrome به‌روز و به‌صورت مستقیم باز کنید، نه داخل مرورگر برنامه‌های دیگر.';
+ if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')return 'مجوز دوربین رد یا مسدود شده است. در تنظیمات اندروید برای Chrome مجوز Camera را روی Allow بگذارید؛ سپس در Chrome از تنظیمات سایت همین آدرس، Camera را روی Allow قرار دهید و صفحه را دوباره بارگذاری کنید.';
+ if(name==='NotFoundError'||name==='DevicesNotFoundError')return 'دوربینی در دستگاه پیدا نشد. دوربین گوشی را بررسی کنید.';
+ if(name==='NotReadableError'||name==='TrackStartError')return 'دوربین در اختیار برنامه دیگری است یا فعلاً قابل استفاده نیست. برنامه‌های دوربین/تماس تصویری را ببندید و دوباره امتحان کنید.';
+ if(name==='OverconstrainedError'||name==='ConstraintNot satisfied')return 'تنظیمات درخواستی دوربین پشتیبانی نشد. دوربین را عوض کنید یا دوباره تلاش کنید.';
+ return 'خطای دوربین ('+name+'): '+(e?.message||'جزئیات نامشخص');
+}
 $('openCamera').onclick=async()=>{
  modal.classList.add('open');$('captureView').value=images.back?'side':'back';updateCaptureGuide();
- $('captureStatus').textContent='در حال درخواست مجوز دوربین...';
- try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacing,width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=cameraStream;await video.play();$('captureStatus').textContent='آماده‌اید. تمام بدن را در کادر قرار دهید و سپس «ثبت فریم و بررسی» را بزنید.'}
- catch(e){$('captureStatus').textContent='دوربین باز نشد. مجوز دوربین را بررسی کنید و صفحه را با HTTPS باز کنید. جزئیات: '+e.message}
+ $('captureStatus').textContent='در حال بررسی دسترسی دوربین...';
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  $('captureStatus').textContent=cameraErrorMessage({name:'UnsupportedError'});return;
+ }
+ $('captureStatus').textContent='در حال درخواست مجوز دوربین از مرورگر...';
+ try{
+  if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
+  video.srcObject=cameraStream;await video.play();
+  $('captureStatus').textContent='✓ دسترسی دوربین برقرار شد. تمام بدن را در کادر قرار دهید و سپس «ثبت فریم و بررسی» را بزنید.';
+ }catch(e){cameraStream=null;$('captureStatus').textContent=cameraErrorMessage(e)}
 };
 $('closeCamera').onclick=closeCapture;
 $('captureView').onchange=updateCaptureGuide;
