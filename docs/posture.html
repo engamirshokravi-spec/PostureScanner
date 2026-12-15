@@ -294,12 +294,21 @@ $('switchCamera').onclick=async()=>{
 function landmarkVisibility(lm,indices){return Math.max(...indices.map(i=>lm[i]?.visibility??0))}
 function validateCapturedPose(lm,view){
  if(!lm||lm.length<29)return {ok:false,reason:'بدن در تصویر شناسایی نشد. نور را بهتر کنید و کمی عقب‌تر بایستید.'};
- const required=view==='back'?[11,12,23,24,25,26,27,28]:[11,12,23,24,25,26,27,28,0];
- const weak=required.filter(i=>(lm[i]?.visibility??0)<.55);
- if(weak.length)return {ok:false,reason:'چند نقطه اصلی بدن واضح نیستند (شانه، لگن، زانو یا مچ). لباس یا دست‌ها ممکن است مفاصل را پوشانده باشند؛ وضعیت را اصلاح و دوباره ثبت کنید.'};
- const pts=required.map(i=>lm[i]),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y)),minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x));
- if(minY>.17||maxY<.82)return {ok:false,reason:'تمام قد در کادر نیست. گوشی را دورتر ببرید تا سر و کف پا کامل دیده شوند.'};
- if(minX<.06||maxX>.94)return {ok:false,reason:'بدن به لبه تصویر نزدیک یا بخشی از آن خارج کادر است. در مرکز تصویر بایستید.'};
+ const groups=view==='back'?[[11,12],[23,24],[25,26],[27,28]]:[[11,12],[23,24],[25,26],[27,28]];
+ const chosen=[];
+ for(const pair of groups){
+  const best=pair.map(i=>lm[i]).sort((a,b)=>(b?.visibility??0)-(a?.visibility??0))[0];
+  if(!best||(best.visibility??0)<.55)return {ok:false,reason:'نقاط شانه، لگن، زانو یا مچ پا به‌اندازه کافی واضح نیستند. بدن را کمی بچرخانید تا نمای خواسته‌شده دقیقاً رو به دوربین قرار گیرد و اندام‌ها پوشیده نباشند.'};
+  chosen.push(best);
+ }
+ if(view==='side'){
+  const head=[lm[0],lm[7],lm[8]].filter(p=>(p?.visibility??0)>.35).sort((a,b)=>b.visibility-a.visibility)[0];
+  if(!head)return {ok:false,reason:'سر و گردن در نمای پهلو شناسایی نشدند؛ سر را داخل کادر قرار دهید.'};
+  chosen.push(head);
+ }
+ const minY=Math.min(...chosen.map(p=>p.y)),maxY=Math.max(...chosen.map(p=>p.y)),minX=Math.min(...chosen.map(p=>p.x)),maxX=Math.max(...chosen.map(p=>p.x));
+ if(minY>.28||maxY<.82)return {ok:false,reason:'تمام قد در کادر نیست. گوشی را دورتر ببرید تا سر و کف پا کامل دیده شوند.'};
+ if(minX<.04||maxX>.96)return {ok:false,reason:'بدن به لبه تصویر نزدیک یا بخشی از آن خارج کادر است. در مرکز تصویر بایستید.'};
  if(view==='back'&&Math.abs(lm[11].y-lm[12].y)>.16)return {ok:false,reason:'شانه‌ها خیلی کج دیده می‌شوند؛ گوشی را صاف و هم‌ارتفاع لگن قرار دهید و مستقیم بایستید.'};
  return {ok:true,reason:'تصویر از نظر شناسایی نقاط اصلی و کامل‌بودن کادر تأیید شد.'};
 }
