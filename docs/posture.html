@@ -100,7 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <input id="fileBack" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
 <label class="btn primary" for="fileSide">انتخاب عکس نمای پهلو از گالری</label>
 <input id="fileSide" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
-<button class="btn" id="camBtn">فعال‌کردن دوربین</button><button class="btn" id="snapBtn" hidden>ثبت فریم</button>
+
 <button class="btn warn" id="clearBtn">پاک‌کردن تصویر</button>
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -113,7 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="view">نوع نما:</label><select id="view"><option value="back">روبه‌رو / پشت</option><option value="side">پهلو</option></select>
 <!-- کالیبراسیون به‌صورت خودکار از قد و نقاط تخمینی بدن انجام می‌شود. -->
 </div>
-<div class="muted" id="calibrationState">مقیاس تصویر به‌صورت خودکار و با استفاده از قد واردشده تخمین زده می‌شود.</div><video id="camera" playsinline autoplay muted></video><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
+<div class="muted" id="calibrationState">مقیاس تصویر به‌صورت خودکار و با استفاده از قد واردشده تخمین زده می‌شود.</div><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
@@ -158,7 +158,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <script type="module">
 const $=id=>document.getElementById(id);
 if($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());
-let images={back:null,side:null},objectUrls={back:null,side:null},stream=null,poseLandmarker=null,lastReport='';
+let images={back:null,side:null},objectUrls={back:null,side:null},poseLandmarker=null,lastReport='';
 let calibrations={back:null,side:null};
 function setBodySchematic(gender){
  const female=gender==='female',back=$('backBody'),side=$('sideBody');
@@ -208,8 +208,8 @@ async function loadPose(){
 }
 function clearImage(){
  images={back:null,side:null};calibrations={back:null,side:null};$('calibrationState').textContent='تصاویر و داده‌های موقت پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
- $('fileBack').value='';$('fileSide').value='';$('camera').style.display='none';$('snapBtn').hidden=true;
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ $('fileBack').value='';$('fileSide').value='';
+
  $('status').textContent='هر دو تصویر پاک شدند. داده تصویری در برنامه نگهداری نمی‌شود.';
 }
 function loadGalleryImage(e,view){
@@ -226,13 +226,9 @@ function loadGalleryImage(e,view){
 }
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
-$('camBtn').onclick=async()=>{
- try{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('camera').srcObject=stream;$('camera').style.display='none';$('snapBtn').hidden=false;$('status').textContent='دوربین فعال است؛ نمای موردنظر را از فهرست انتخاب کنید. تصاویر قبلی حفظ می‌شوند.'}
- catch(e){$('status').textContent='دوربین در دسترس نیست یا مجوز داده نشده است: '+e.message}
-};
-$('snapBtn').onclick=()=>{const v=$('camera');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();const view=$('view').value;im.onload=()=>{images[view]=im;calibrations[view]=null;$('imageState').textContent='فریم '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت شد.';$('status').textContent='فریم نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد.'};im.src=c.toDataURL('image/jpeg',.85)};
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
 function deg(a,b){return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI}
+function formatHeightDifference(a,b,im,cmPerPx){const px=Math.abs(a.y-b.y)*im.naturalHeight;return cmPerPx?(px*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)':(px/im.naturalHeight*100).toFixed(1)+'٪ ارتفاع تصویر (نسبی)'}
 function autoCalibrate(lm,im,heightCm,view){
  const nose=lm?.[0],left=lm?.[27],right=lm?.[28];
  if(!nose||!left||!right||(nose.visibility??0)<.45||(left.visibility??0)<.45||(right.visibility??0)<.45)return null;
@@ -339,8 +335,8 @@ $('analyze').onclick=async()=>{
    for(const [key,label] of Object.entries(pointNames)){if(p[key]){const rel=Math.max(0,(bottomY-p[key].y)*100);values[label+' از کف']=cmPerPx?(Math.max(0,(bottomY-p[key].y)*im.naturalHeight*cmPerPx)).toFixed(1)+' cm (کالیبره‌شده، تقریبی)':rel.toFixed(1)+'٪ ارتفاع تصویر (نسبی)';}}
    values['مقیاس اندازه‌گیری']=cmPerPx?('تخمین خودکار بر اساس قد واردشده؛ '+(1/cmPerPx).toFixed(2)+' پیکسل بر سانتی‌متر'):'تخمین مقیاس ممکن نشد؛ فقط اندازه‌های نسبی قابل گزارش‌اند';
    if(view==='back'){
-    if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
-    if(p.leftHip&&p.rightHip){const tilt=Math.abs(deg(p.leftHip,p.rightHip));values['شیب خط لگن']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع لگن']=(Math.abs(p.leftHip.y-p.rightHip.y)*im.naturalHeight*cmPerPx).toFixed(1)+' سانتی‌متر (تخمینی)';findings.push('تقارن ارتفاع لگن: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
+    if(p.leftShoulder&&p.rightShoulder){const tilt=Math.abs(deg(p.leftShoulder,p.rightShoulder));values['شیب خط شانه']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع شانه‌ها']=formatHeightDifference(p.leftShoulder,p.rightShoulder,im,cmPerPx);findings.push('تقارن ارتفاع شانه‌ها: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
+    if(p.leftHip&&p.rightHip){const tilt=Math.abs(deg(p.leftHip,p.rightHip));values['شیب خط لگن']=tilt.toFixed(1)+'°';values['اختلاف ارتفاع لگن']=formatHeightDifference(p.leftHip,p.rightHip,im,cmPerPx);findings.push('تقارن ارتفاع لگن: '+(tilt<2?'تقریباً متقارن':'اختلاف ارتفاع دیده می‌شود')); }
     if(p.leftHip&&p.leftKnee&&p.leftAnkle&&p.rightHip&&p.rightKnee&&p.rightAnkle){
       const legAngle=(hip,knee,ankle)=>Math.abs(180-Math.abs(deg(knee,hip)-deg(knee,ankle)));
       const left=legAngle(p.leftHip,p.leftKnee,p.leftAnkle),right=legAngle(p.rightHip,p.rightKnee,p.rightAnkle);
