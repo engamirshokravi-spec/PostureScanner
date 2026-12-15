@@ -230,6 +230,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  .section-subtitle{break-after:avoid!important}
  #findings .finding,#recommendations .finding{break-inside:avoid!important}
 }
+#waistCm{max-width:130px}
+@media print{#reportTop .report-stat{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -252,13 +254,14 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <label for="gender">جنسیت:</label><select id="gender" required><option value="">انتخاب کنید</option><option value="female">زن</option><option value="male">مرد</option></select>
 <label for="age">سن (سال):</label><input id="age" type="number" min="18" max="100" step="1" placeholder="مثلاً 32" style="width:90px" required>
 <label for="heightCm">قد (سانتی‌متر):</label><input id="heightCm" type="number" min="80" max="230" step="1" placeholder="مثلاً 175" style="width:110px" required>
-<label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required><label for="activity">سطح فعالیت:</label><select id="activity"><option value="1.2">کم‌تحرک</option><option value="1.375">فعالیت سبک</option><option value="1.55">فعالیت متوسط</option><option value="1.725">فعالیت زیاد</option><option value="1.9">فعالیت بسیار زیاد</option></select>
+<label for="weightKg">وزن (کیلوگرم):</label><input id="weightKg" type="number" min="2" max="300" step="0.1" placeholder="مثلاً 75" style="width:110px" required><label for="waistCm">دور کمر (سانتی‌متر):</label><input id="waistCm" type="number" min="30" max="200" step="0.5" placeholder="مثلاً 88" style="width:115px"><label for="activity">سطح فعالیت:</label><select id="activity"><option value="1.2">کم‌تحرک</option><option value="1.375">فعالیت سبک</option><option value="1.55">فعالیت متوسط</option><option value="1.725">فعالیت زیاد</option><option value="1.9">فعالیت بسیار زیاد</option></select>
 </div>
 <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <label for="view">نوع نما:</label><select id="view"><option value="back">روبه‌رو / پشت</option><option value="side">پهلو</option></select>
 <!-- کالیبراسیون به‌صورت خودکار از قد و نقاط تخمینی بدن انجام می‌شود. -->
 </div>
-<div class="muted" id="calibrationState">مقیاس تصویر به‌صورت خودکار و با استفاده از قد واردشده تخمین زده می‌شود.</div><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
+<div class="muted" style="margin-top:7px">اندازه‌گیری دور کمر اختیاری است. متر را افقی، در میانه فاصله آخرین دنده و بالای استخوان لگن، پس از بازدم معمولی و بدون فشردن پوست قرار دهید.</div>
+ <div class="muted" id="calibrationState">مقیاس تصویر به‌صورت خودکار و با استفاده از قد واردشده تخمین زده می‌شود.</div><div class="muted" id="imageState">هیچ تصویری نمایش داده نمی‌شود؛ فایل فقط برای تحلیل موقت در حافظه مرورگر خوانده می‌شود.</div>
 <div class="muted" id="privacy">تصویر فقط برای تحلیل موقت در همین مرورگر استفاده می‌شود؛ در گزارش یا حافظه پایدار ذخیره نمی‌شود.</div>
 </section>
 <section class="card">
@@ -555,7 +558,7 @@ $('analyze').onclick=async()=>{
  const selected=['back','side'].filter(v=>images[v]&&images[v].complete!==false&&images[v].naturalWidth>0);
  if(!selected.length){$('status').textContent='ابتدا عکس نمای پشت و/یا پهلو را انتخاب کنید.';return}
  if(selected.length<2){$('status').textContent='یک عکس انتخاب شده است؛ تحلیل همین نما انجام می‌شود. برای گزارش کامل‌تر می‌توانید عکس پهلو را هم اضافه کنید.'}
- const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value),activityFactor=Number($('activity').value||1.2);
+ const gender=$('gender').value,age=Number($('age').value),heightCm=Number($('heightCm').value),weightKg=Number($('weightKg').value),waistRaw=$('waistCm').value.trim(),waistCm=waistRaw===''?null:Number(waistRaw),activityFactor=Number($('activity').value||1.2);
  if(!gender){$('status').textContent='جنسیت را انتخاب کنید.';return}
  if(!Number.isInteger(age)||age<18||age>100){$('status').textContent='برای این محاسبات بزرگسالان، سن را بین ۱۸ تا ۱۰۰ سال وارد کنید.';return}
  if(!Number.isFinite(heightCm)||heightCm<80||heightCm>230){$('status').textContent='قد واقعی را بین ۸۰ تا ۲۳۰ سانتی‌متر وارد کنید.';return}
@@ -572,11 +575,11 @@ $('analyze').onclick=async()=>{
    set(prefix+'PhotoHeight',heightCm+' cm');set(prefix+'PhotoWeight',weightKg+' kg');
   }
   $('reportPersonName').textContent=personName;
-  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>';
+  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>'+(waistCm===null?'':'<div class="report-stat"><span>دور کمر</span><strong>'+waistCm.toFixed(1)+' cm</strong></div><div class="report-stat"><span>نسبت دور کمر به قد</span><strong>'+waistRatio.toFixed(2)+'</strong></div><div class="report-stat"><span>ارزیابی غربالگری دور کمر</span><strong>'+waistAssessment+'</strong></div>');
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
   let combined='گزارش ارزیابی وضعیت بدن\n';
-  combined+='جنسیت: '+(gender==='female'?'زن':'مرد')+'\nسن: '+age+' سال\nقد: '+heightCm+' سانتی‌متر\nوزن: '+weightKg+' کیلوگرم\nBMI: '+bmi.toFixed(1)+' — '+bmiLabel+'\nمحدوده وزن مرجع بزرگسالان: '+minWeight.toFixed(1)+' تا '+maxWeight.toFixed(1)+' کیلوگرم\nمتابولیسم پایه تخمینی (Mifflin-St Jeor): '+Math.round(bmr)+' کیلوکالری در روز\n';
+  combined+='جنسیت: '+(gender==='female'?'زن':'مرد')+'\nسن: '+age+' سال\nقد: '+heightCm+' سانتی‌متر\nوزن: '+weightKg+' کیلوگرم\nBMI: '+bmi.toFixed(1)+' — '+bmiLabel+'\nمحدوده وزن مرجع بزرگسالان: '+minWeight.toFixed(1)+' تا '+maxWeight.toFixed(1)+' کیلوگرم\nمتابولیسم پایه تخمینی (Mifflin-St Jeor): '+Math.round(bmr)+' کیلوکالری در روز\n'+(waistCm===null?'':'دور کمر: '+waistCm.toFixed(1)+' سانتی‌متر\nنسبت دور کمر به قد: '+waistRatio.toFixed(2)+' — '+waistAssessment+'\n')';
   let allMetrics=[],findings=[];
   for(const view of ['back','side']){
    const im=images[view];if(!im)continue;
