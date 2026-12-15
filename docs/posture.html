@@ -582,7 +582,7 @@ $('analyze').onclick=async()=>{
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
   let combined='گزارش ارزیابی وضعیت بدن\n';
-  combined+='جنسیت: '+(gender==='female'?'زن':'مرد')+'\nسن: '+age+' سال\nقد: '+heightCm+' سانتی‌متر\nوزن: '+weightKg+' کیلوگرم\nBMI: '+bmi.toFixed(1)+' — '+bmiLabel+'\nمحدوده وزن مرجع بزرگسالان: '+minWeight.toFixed(1)+' تا '+maxWeight.toFixed(1)+' کیلوگرم\nمتابولیسم پایه تخمینی (Mifflin-St Jeor): '+Math.round(bmr)+' کیلوکالری در روز\n'+(waistCm===null?'':'دور کمر: '+waistCm.toFixed(1)+' سانتی‌متر\nنسبت دور کمر به قد: '+waistRatio.toFixed(2)+' — '+waistAssessment+'\n')';
+  combined+='جنسیت: '+(gender==='female'?'زن':'مرد')+'\nسن: '+age+' سال\nقد: '+heightCm+' سانتی‌متر\nوزن: '+weightKg+' کیلوگرم\nBMI: '+bmi.toFixed(1)+' — '+bmiLabel+'\nمحدوده وزن مرجع بزرگسالان: '+minWeight.toFixed(1)+' تا '+maxWeight.toFixed(1)+' کیلوگرم\nمتابولیسم پایه تخمینی (Mifflin-St Jeor): '+Math.round(bmr)+' کیلوکالری در روز\n'+(waistCm===null?'':'دور کمر: '+waistCm.toFixed(1)+' سانتی‌متر\nنسبت دور کمر به قد: '+waistRatio.toFixed(2)+' — '+waistAssessment+'\n');
   let allMetrics=[],findings=[];
   for(const view of ['back','side']){
    const im=images[view];if(!im)continue;
