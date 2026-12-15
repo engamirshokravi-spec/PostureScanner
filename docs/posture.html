@@ -36,6 +36,39 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش تخمینی و غیرتشخیصی است؛ عکس اصلی در فایل PDF قرار نمی‌گیرد.\A PostureScanner";white-space:pre-line;display:block;margin-top:24px;padding-top:10px;border-top:1px solid #aaa;color:#444;font-size:10pt}
 }
 
+
+.report-overview{display:grid;gap:16px}
+.report-person-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:15px 18px;margin-bottom:4px;border-radius:15px;background:linear-gradient(110deg,#102b45,#1b4964 58%,#287184);color:#fff;border:1px solid #47758a;box-shadow:0 9px 24px #102b4520}
+.report-person-banner span{font-size:10px;color:#c5dce8}
+.report-person-banner strong{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.report-person-banner small{margin-right:auto;font-size:9px;color:#d4e5ed}
+.print-brand{padding:9px 2px 14px;border-bottom:3px solid #1b6075}
+.brand-mark{border-radius:13px;background:linear-gradient(145deg,#153b59,#2a8190);box-shadow:0 5px 12px #163b5630}
+.report-intro{padding:4px 2px 8px;border-bottom:1px solid #dce5ed}
+.report-intro strong{font-size:19px;letter-spacing:-.2px}
+#reportTop{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+.report-stat{border-radius:12px!important;padding:12px!important;background:linear-gradient(145deg,#f8fbfd,#edf4f8)!important;border:1px solid #d8e5ec!important;box-shadow:0 3px 10px #173c560b}
+.report-stat span{font-size:9px!important;letter-spacing:.1px}
+.report-stat strong{font-size:16px!important;font-weight:800}
+.section-subtitle{font-size:15px!important;color:#163b56!important;margin:20px 0 9px!important;padding-right:10px;border-right:3px solid #2a8190}
+#findings .finding,#recommendations .finding{border:1px solid #dce6ec;border-right:4px solid #2a8190;background:linear-gradient(100deg,#f9fbfc,#edf4f7);color:#20394b;padding:12px 14px;border-radius:11px;line-height:1.9;box-shadow:0 3px 10px #173c5608}
+#recommendations .finding{border-right-color:#c28a38;background:linear-gradient(100deg,#fffdf8,#f8f2e7)}
+.report-photo-reference{border:1px solid #d6e3ea;border-radius:14px;padding:12px;background:linear-gradient(145deg,#f8fbfd,#eef4f7);break-inside:avoid}
+.report-photo-heading{font-size:12px;font-weight:800;color:#163b56;margin-bottom:8px}
+.photo-vitals{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;padding:10px;background:#fff;border:1px solid #e0e8ee;border-radius:9px;color:#334b5c}
+.anatomy-card{border-radius:13px!important;box-shadow:0 4px 14px #173c560c!important}
+@media(max-width:620px){#reportTop{grid-template-columns:repeat(2,minmax(0,1fr))}.report-person-banner strong{font-size:19px}}
+@media print{
+ .report-person-banner{background:#eaf2f6!important;color:#163b56!important;border:1px solid #aebfca!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .report-person-banner span,.report-person-banner small{color:#4b6475!important}
+ .report-person-banner strong{color:#123c55!important;font-size:21px!important}
+ .print-brand{border-bottom:3px solid #1b6075!important}
+ .report-stat{background:#f4f8fa!important;box-shadow:none!important}
+ .section-subtitle{margin-top:16px!important}
+ #findings .finding,#recommendations .finding{break-inside:avoid!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .report-photo-reference,.anatomy-card{break-inside:avoid!important}
+}
+
 .report-overview{display:grid;gap:14px}.anatomy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.anatomy-card{min-width:0;border:1px solid #35516b;border-radius:17px;padding:12px;background:linear-gradient(155deg,#172b40,#0c1725);box-shadow:0 10px 24px #0003}.anatomy-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.anatomy-heading b{font-size:14px;color:#eaf6ff}.anatomy-heading span{font-size:10px;color:var(--muted)}.anatomy-figure{height:300px;display:flex;justify-content:center;align-items:center;background:linear-gradient(180deg,#0b1724,#101d2b);border:1px solid #263c52;border-radius:13px;margin:9px 0;overflow:hidden}.anatomy-figure svg{height:100%;width:100%;max-width:290px;overflow:visible}.point-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.point-row{display:flex;justify-content:space-between;gap:5px;align-items:center;padding:7px 8px;border-radius:9px;background:#0b1724;border:1px solid #263c52;font-size:11px}.point-row span{color:#c2d3e5}.point-row strong{color:#61d6e3;direction:ltr;white-space:nowrap;font-size:11px}.metric-row{background:#14263a;border-right:2px solid #ffbd69}.metric-row strong{font-size:10px;white-space:normal;text-align:left}.point-empty{grid-column:1/-1;color:var(--muted);font-size:11px;padding:8px}.point-dot{fill:#5ee6a8;stroke:#073d32;stroke-width:3;filter:drop-shadow(0 0 4px #5ee6a8)}
 @media(max-width:620px){.anatomy-grid{grid-template-columns:1fr}.anatomy-figure{height:250px}.point-list{grid-template-columns:repeat(2,minmax(0,1fr))}.report-stat strong{font-size:17px}}
 @media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.metric-row{background:#fff!important;border-right-color:#9a6b22!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
@@ -186,6 +219,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <section class="card" id="reportSection">
 <h2>۳) گزارش وضعیت بدن</h2>
 <div class="report-overview">
+ <div class="report-person-banner"><span>گزارش اختصاصی برای</span><strong id="reportPersonName">—</strong><small>ارزیابی وضعیت بدنی · محرمانه</small></div>
  <div class="print-brand">
   <div class="brand-mark">P</div>
   <div class="brand-copy"><strong>POSTURESCANNER</strong><span>گزارش ارزیابی راستای بدن</span></div>
@@ -488,7 +522,8 @@ $('analyze').onclick=async()=>{
    set(prefix+'PhotoName',personName);set(prefix+'PhotoHeight',heightCm+' cm');set(prefix+'PhotoWeight',weightKg+' kg');
   }
   const safePersonName=personName.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll(String.fromCharCode(34),'&quot;').replaceAll(String.fromCharCode(39),'&#39;');
-  $('reportTop').innerHTML='<div class="report-stat"><span>نام و نام خانوادگی</span><strong>'+safePersonName+'</strong></div>'+'<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>';
+  $('reportPersonName').textContent=personName;
+  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>';
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
   let combined='گزارش ارزیابی وضعیت بدن\n';
