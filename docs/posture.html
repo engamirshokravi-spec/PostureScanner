@@ -434,7 +434,7 @@ function sample(){
  const values={'شیب خط شانه':Math.abs(shoulder).toFixed(1)+'°','شیب خط لگن':Math.abs(hip).toFixed(1)+'°','اختلاف ارتفاع شانه‌ها':(Math.abs(p.leftShoulder.y-p.rightShoulder.y)*100).toFixed(1)+'٪ ارتفاع تصویر','اختلاف ارتفاع لگن':(Math.abs(p.leftHip.y-p.rightHip.y)*100).toFixed(1)+'٪ ارتفاع تصویر','نوع نما':'نمونه ساختگی'};
  show({...p,values},$('view').value);$('status').textContent='نمونه نمایشی بارگذاری شد؛ این داده‌ها واقعی نیستند.';
 }
-$('demo').onclick=()=>{setBodySchematic($('gender').value||'female');sample()};
+$('demo').onclick=()=>{sample()};
 $('analyze').onclick=async()=>{
  for(const v of ['back','side']){if(imageLoadPromises[v]&&!images[v]){try{await imageLoadPromises[v]}catch(_){}}}
  const selected=['back','side'].filter(v=>images[v]&&images[v].complete!==false&&images[v].naturalWidth>0);
