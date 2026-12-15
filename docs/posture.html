@@ -87,6 +87,23 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #reportSection:after{content:"این گزارش بر اساس تخمین نقاط بدن از تصاویر تهیه شده و تشخیص پزشکی نیست. در صورت درد یا نگرانی، ارزیابی حضوری متخصص ضروری است. | PostureScanner";display:block;margin-top:14px;padding-top:7px;border-top:1px solid #cbd5e1;color:#64748b;font-size:8pt}
 }
 
+
+.camera-launch{background:#087f8c!important;color:white!important}
+.capture-modal{position:fixed;inset:0;z-index:9999;background:#07111eeF;display:none;overflow:auto;padding:16px;align-items:center;justify-content:center}
+.capture-modal.open{display:flex}
+.capture-shell{width:min(1100px,100%);background:#101d2d;border:1px solid #38516b;border-radius:18px;padding:16px;color:#eef6ff;box-shadow:0 20px 60px #0009}
+.capture-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.capture-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.8fr);gap:14px;margin-top:14px}
+.capture-video-wrap{background:#02070d;border:1px solid #38516b;border-radius:14px;min-height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#liveCamera{width:100%;max-height:68vh;object-fit:contain;transform:scaleX(-1)}
+.capture-guide{background:#0b1725;border:1px solid #2d435a;border-radius:14px;padding:14px}
+.capture-guide svg{display:block;width:100%;height:230px;margin:6px auto}
+.capture-status{padding:11px;border-radius:10px;background:#172b40;margin-top:10px;line-height:1.8}
+.capture-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.capture-checks{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.capture-check{padding:7px 10px;border-radius:9px;background:#172b40;font-size:13px}
+.capture-check.ok{background:#123d32;color:#9cf2c8}
+@media(max-width:700px){.capture-layout{grid-template-columns:1fr}.capture-video-wrap{min-height:230px}#liveCamera{max-height:48vh}.capture-guide svg{height:170px}.capture-shell{padding:11px}}
 </style>
 </head>
 <body>
@@ -96,6 +113,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <h2>۱) انتخاب تصویر و نما</h2>
 <p class="muted">برای اندازه‌گیری بهتر، تمام بدن از سر تا پا دیده شود؛ دوربین ثابت، روبه‌روی بدن و بدون زاویه باشد. لباس جذب و نور یکنواخت دقت تخمین را بهتر می‌کند.</p>
 <div class="actions">
+<button class="btn camera-launch" id="openCamera">فعال‌کردن دوربین و راهنمای عکاسی</button>
 <label class="btn primary" for="fileBack">انتخاب عکس روبه‌رو (برای بررسی زانو) یا پشت</label>
 <input id="fileBack" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" hidden>
 <label class="btn primary" for="fileSide">انتخاب عکس نمای پهلو از گالری</label>
@@ -154,6 +172,30 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
 </section>
 <section class="card"><h2>محدودیت‌های مهم</h2><p class="muted">این ابزار فقط غربالگری ظاهری است. از نمای پشت، تقارن ارتفاع شانه و لگن، فاصله مرکز دو زانو و مچ‌ها و یک غربالگری بسیار تقریبی برای الگوی پای پرانتزی بررسی می‌شود. برای غربالگری تصویری راستای زانو، عکس تمام‌قد کاملاً روبه‌رو با هر دو پا و کف پاها در کادر، زانوهای صاف و کشکک‌ها رو به جلو لازم است. این الگوریتم فقط انحراف نقاط تخمینی زانو از خط ران تا مچ را می‌سنجد و تشخیص پزشکی یا اندازه‌گیری محور مکانیکی اندام نیست. عکس معمولی برای تشخیص اسکولیوز، چرخش مهره‌ها، کیفوز، لوردوز، چرخش لگن یا مشکلات کف پا کافی نیست. نقاط هوش مصنوعی تخمینی‌اند و زاویه دوربین، لباس و نحوه ایستادن بر نتیجه اثر می‌گذارند. برای درد، عدم تقارن واضح یا شک به اسکولیوز، ارزیابی پزشک یا فیزیوتراپیست لازم است.</p></section>
+
+<div class="capture-modal" id="captureModal" role="dialog" aria-modal="true" aria-label="راهنمای ثبت تصویر">
+ <div class="capture-shell">
+  <div class="capture-head"><div><strong style="font-size:19px">ثبت تصویر استاندارد</strong><div class="muted" style="color:#b8c9da">تصویر فقط برای تحلیل موقت در همین مرورگر پردازش می‌شود.</div></div><button class="btn" id="closeCamera">بستن</button></div>
+  <div class="capture-checks"><span class="capture-check" id="frontCheck">○ نمای روبه‌رو / پشت</span><span class="capture-check" id="sideCheck">○ نمای پهلو</span></div>
+  <div class="capture-layout">
+   <div><div class="capture-video-wrap"><video id="liveCamera" playsinline autoplay muted></video></div>
+    <div class="capture-actions"><label for="captureView" style="align-self:center">نمای فعلی:</label><select id="captureView"><option value="back">روبه‌رو یا پشت</option><option value="side">پهلو</option></select><button class="btn primary" id="captureFrame">ثبت فریم و بررسی</button><button class="btn" id="switchCamera">تعویض دوربین</button></div>
+    <div class="capture-status" id="captureStatus">دوربین را طوری تنظیم کنید که تمام بدن از سر تا کف پا داخل کادر باشد.</div>
+   </div>
+   <aside class="capture-guide"><strong id="guideTitle">راهنمای نمای روبه‌رو یا پشت</strong>
+    <svg viewBox="0 0 220 270" role="img" aria-label="شماتیک ایستادن صاف تمام قد">
+     <path d="M25 248H195" stroke="#71869d" stroke-width="2" stroke-dasharray="5 4"/>
+     <circle cx="110" cy="31" r="17" fill="none" stroke="#6de0d1" stroke-width="4"/>
+     <path d="M110 49V137 M78 70L142 70 M78 70L61 128 M142 70L159 128 M110 137L82 220L76 247 M110 137L138 220L144 247" fill="none" stroke="#6de0d1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+     <path d="M90 247H68 M132 247H152" stroke="#6de0d1" stroke-width="5" stroke-linecap="round"/>
+     <path d="M52 56V237 M46 64L52 55L58 64 M46 229L52 238L58 229" stroke="#f6bd60" stroke-width="2" fill="none"/>
+     <text x="110" y="265" text-anchor="middle" fill="#d7e5f1" font-size="10">تمام بدن داخل کادر</text>
+    </svg>
+    <ul id="guideList" style="padding-right:18px;line-height:2;font-size:13px;margin:4px 0"><li>روبه‌روی دوربین بایستید؛ پاها موازی و به اندازه عرض لگن.</li><li>زانوها صاف، دست‌ها کمی از تنه فاصله داشته باشند.</li><li>دوربین هم‌ارتفاع لگن و بدون شیب باشد.</li><li>سر، کف پا و هر دو سمت بدن دیده شوند.</li></ul>
+   </aside>
+  </div>
+ </div>
+</div>
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -207,7 +249,7 @@ async function loadPose(){
  return poseLandmarker;
 }
 function clearImage(){
- images={back:null,side:null};calibrations={back:null,side:null};$('calibrationState').textContent='تصاویر و داده‌های موقت پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
+ images={back:null,side:null};calibrations={back:null,side:null};if(typeof setCaptureCheck==='function'){setCaptureCheck('back',false);setCaptureCheck('side',false)}$('calibrationState').textContent='تصاویر و داده‌های موقت پاک شدند.';for(const v of ['back','side']){const preview=$('preview'+(v==='back'?'Back':'Side'));if(preview){preview.removeAttribute('src');preview.style.display='none'}if(objectUrls[v]){URL.revokeObjectURL(objectUrls[v]);objectUrls[v]=null}}
  $('fileBack').value='';$('fileSide').value='';
 
  $('status').textContent='هر دو تصویر پاک شدند. داده تصویری در برنامه نگهداری نمی‌شود.';
@@ -222,6 +264,62 @@ function loadGalleryImage(e,view){
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
  im.src=url;
 }
+
+let cameraStream=null,cameraFacing='environment';
+const modal=$('captureModal'),video=$('liveCamera');
+function updateCaptureGuide(){
+ const side=$('captureView').value==='side';
+ $('guideTitle').textContent=side?'راهنمای نمای پهلو':'راهنمای نمای روبه‌رو یا پشت';
+ $('guideList').innerHTML=side
+ ?'<li>بدن را دقیقاً از پهلو نسبت به دوربین قرار دهید.</li><li>سر، شانه، لگن، زانو و مچ پا در یک سمت بدن دیده شوند.</li><li>دست نزدیک دوربین را کمی جلو بیاورید تا تنه پوشیده نشود.</li><li>تمام بدن و هر دو کف پا داخل کادر باشند؛ دوربین کج نباشد.</li>'
+ :'<li>روبه‌روی دوربین بایستید؛ برای نمای پشت، پشت خود را به دوربین کنید.</li><li>پاها موازی، زانوها صاف و وزن روی هر دو پا تقسیم شود.</li><li>دست‌ها کمی از تنه فاصله داشته باشند تا مفاصل پوشیده نشوند.</li><li>سر، کف پا و هر دو سمت بدن کامل داخل کادر باشند.</li>';
+}
+function setCaptureCheck(view,ok){const el=$(view==='back'?'frontCheck':'sideCheck');el.classList.toggle('ok',ok);el.textContent=(ok?'✓ ':'○ ')+(view==='back'?'نمای روبه‌رو / پشت':'نمای پهلو')}
+function closeCapture(){if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}video.srcObject=null;modal.classList.remove('open')}
+$('openCamera').onclick=async()=>{
+ modal.classList.add('open');$('captureView').value=images.back?'side':'back';updateCaptureGuide();
+ $('captureStatus').textContent='در حال درخواست مجوز دوربین...';
+ try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacing,width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=cameraStream;await video.play();$('captureStatus').textContent='آماده‌اید. تمام بدن را در کادر قرار دهید و سپس «ثبت فریم و بررسی» را بزنید.'}
+ catch(e){$('captureStatus').textContent='دوربین باز نشد. مجوز دوربین را بررسی کنید و صفحه را با HTTPS باز کنید. جزئیات: '+e.message}
+};
+$('closeCamera').onclick=closeCapture;
+$('captureView').onchange=updateCaptureGuide;
+$('switchCamera').onclick=async()=>{
+ if(!cameraStream)return;
+ cameraFacing=cameraFacing==='environment'?'user':'environment';
+ cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;
+ try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cameraFacing,width:{ideal:1280},height:{ideal:720}},audio:false});video.srcObject=cameraStream;await video.play();$('captureStatus').textContent='دوربین عوض شد.'}
+ catch(e){$('captureStatus').textContent='تعویض دوربین ناموفق بود: '+e.message}
+};
+function landmarkVisibility(lm,indices){return Math.max(...indices.map(i=>lm[i]?.visibility??0))}
+function validateCapturedPose(lm,view){
+ if(!lm||lm.length<29)return {ok:false,reason:'بدن در تصویر شناسایی نشد. نور را بهتر کنید و کمی عقب‌تر بایستید.'};
+ const required=view==='back'?[11,12,23,24,25,26,27,28]:[11,12,23,24,25,26,27,28,0];
+ const weak=required.filter(i=>(lm[i]?.visibility??0)<.55);
+ if(weak.length)return {ok:false,reason:'چند نقطه اصلی بدن واضح نیستند (شانه، لگن، زانو یا مچ). لباس یا دست‌ها ممکن است مفاصل را پوشانده باشند؛ وضعیت را اصلاح و دوباره ثبت کنید.'};
+ const pts=required.map(i=>lm[i]),minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y)),minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x));
+ if(minY>.17||maxY<.82)return {ok:false,reason:'تمام قد در کادر نیست. گوشی را دورتر ببرید تا سر و کف پا کامل دیده شوند.'};
+ if(minX<.06||maxX>.94)return {ok:false,reason:'بدن به لبه تصویر نزدیک یا بخشی از آن خارج کادر است. در مرکز تصویر بایستید.'};
+ if(view==='back'&&Math.abs(lm[11].y-lm[12].y)>.16)return {ok:false,reason:'شانه‌ها خیلی کج دیده می‌شوند؛ گوشی را صاف و هم‌ارتفاع لگن قرار دهید و مستقیم بایستید.'};
+ return {ok:true,reason:'تصویر از نظر شناسایی نقاط اصلی و کامل‌بودن کادر تأیید شد.'};
+}
+$('captureFrame').onclick=async()=>{
+ if(!video.videoWidth){$('captureStatus').textContent='تصویر زنده هنوز آماده نیست.';return}
+ const view=$('captureView').value,btn=$('captureFrame');btn.disabled=true;btn.textContent='در حال بررسی...';
+ try{
+  const c=document.createElement('canvas');c.width=video.videoWidth;c.height=video.videoHeight;c.getContext('2d').drawImage(video,0,0);
+  const detector=await loadPose(),result=detector.detect(c),lm=result.landmarks?.[0];
+  const check=validateCapturedPose(lm,view);
+  if(!check.ok){$('captureStatus').textContent='✕ '+check.reason;setCaptureCheck(view,false);return}
+  const im=new Image();im.src=c.toDataURL('image/jpeg',.9);await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject});
+  if(objectUrls[view])URL.revokeObjectURL(objectUrls[view]);objectUrls[view]=null;
+  images[view]=im;calibrations[view]=null;$('view').value=view;setCaptureCheck(view,true);
+  $('imageState').textContent='✓ نمای '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' ثبت و از نظر نقاط اصلی تأیید شد.';
+  if(view==='back'){$('captureStatus').textContent='✓ نمای روبه‌رو / پشت تأیید شد. حالا از فهرست، «پهلو» را انتخاب کنید و همین کار را تکرار کنید.';$('captureView').value='side';updateCaptureGuide()}
+  else{$('captureStatus').textContent='✓ هر دو نما ثبت و بررسی شدند. می‌توانید پنجره دوربین را ببندید و تحلیل نهایی را اجرا کنید.'}
+ }catch(e){$('captureStatus').textContent='بررسی تصویر انجام نشد: '+e.message}
+ finally{btn.disabled=false;btn.textContent='ثبت فریم و بررسی'}
+};
 $('fileBack').addEventListener('change',e=>loadGalleryImage(e,'back'));
 $('fileSide').addEventListener('change',e=>loadGalleryImage(e,'side'));
 $('clearBtn').onclick=()=>{clearImage();metricsEl.innerHTML='';reportEl.textContent='تصویر پاک شد.';$('backPointDots').innerHTML='';$('sidePointDots').innerHTML='';$('backLines').innerHTML='';$('sideLines').innerHTML='';$('backPointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';$('sidePointLabels').innerHTML='<div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div>';lastReport=''};
