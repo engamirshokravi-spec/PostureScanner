@@ -287,6 +287,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  .report-panel-heading h3,.exercise-title{color:#163b56!important}
 }
 
+
+/* Coach-only corrective exercise writing area */
+.coach-writein{background:#fff!important}
+.coach-writing-lines{display:grid;grid-template-rows:repeat(8,31px);gap:0;padding:2px 4px 0}
+.coach-writing-lines>div{border-bottom:1px solid #aebdca;min-height:31px}
+@media print{
+ .coach-writein{break-inside:avoid!important;background:#fff!important}
+ .coach-writing-lines{grid-template-rows:repeat(8,34px)}
+ .coach-writing-lines>div{border-bottom:1px solid #9aa8b4!important}
+}
+
 </style>
 </head>
 <body>
@@ -370,7 +381,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="report-panel-heading"><span class="panel-index">۰۲</span><div><h3>پیشنهادهای قابل اجرا</h3><p>راهنمای عمومی برای پیگیری و بهبود</p></div></div>
  <div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
 </section>
-<section class="exercise-section report-panel"><div class="exercise-title">برنامه حرکتی عمومی پیشنهادی</div><div class="exercise-grid"><article class="exercise-card"><div class="exercise-symbol">↗</div><b>جمع‌کردن چانه</b><span>۲ ست · ۱۰ تکرار</span><small>حرکت آرام سر به عقب، بدون خم‌کردن گردن.</small></article><article class="exercise-card"><div class="exercise-symbol">↔</div><b>بازکردن سینه کنار دیوار</b><span>۲ ست · ۲۰ ثانیه</span><small>کشش ملایم، بدون درد یا فشار مفصل.</small></article><article class="exercise-card"><div class="exercise-symbol">⌁</div><b>پل باسن</b><span>۲ ست · ۱۲ تکرار</span><small>بالا آوردن لگن با حفظ کنترل تنه.</small></article><article class="exercise-card"><div class="exercise-symbol">＋</div><b>برد-داگ</b><span>۲ ست · ۸ تکرار هر سمت</span><small>دست و پای مخالف را با تنه ثابت باز کنید.</small></article></div><p class="exercise-note">این تمرین‌ها عمومی‌اند و نسخه درمانی شخصی‌سازی‌شده نیستند. در صورت درد، بی‌حسی، سرگیجه یا محدودیت حرکتی، تمرین را متوقف کنید.</p></section>
+<section class="exercise-section report-panel coach-writein">
+ <div class="report-panel-heading"><span class="panel-index">۰۳</span><div><h3>حرکات اصلاحی پیشنهادی</h3><p>تکمیل توسط مربی</p></div></div>
+ <div class="coach-writing-lines" aria-label="فضای خالی برای نوشتن مربی">
+  <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+ </div>
+</section>
 <div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش</button><button class="btn primary" id="pdfReport">ذخیره گزارش PDF</button></div>
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
