@@ -41,7 +41,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media print{.anatomy-grid{grid-template-columns:1fr 1fr!important}.anatomy-card{background:#fff!important;border-color:#aaa!important;break-inside:avoid}.anatomy-heading b,.point-row span{color:#111!important}.anatomy-figure{background:#fff!important;height:220px!important;border-color:#bbb!important}.point-row{background:#fff!important;border-color:#ccc!important}.point-row strong{color:#111!important}.metric-row{background:#fff!important;border-right-color:#9a6b22!important}.point-dot{fill:#16875c;stroke:#fff;filter:none}}
 
 
-.reference-section{margin-top:14px}.reference-note{font-size:10px;color:#64748b;margin:4px 0 8px}.reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.reference-card{min-width:0;border:1px solid #d8e1e9;border-radius:10px;padding:9px;background:#fff;display:flex;flex-direction:column;gap:6px;break-inside:avoid}.reference-card strong{font-size:11px;color:#163b56}.reference-card svg{width:100%;height:175px;background:#f8fafc;border:1px solid #e1e8ef;border-radius:7px}.reference-card span{font-size:9px;color:#475569;line-height:1.7}@media(max-width:620px){.reference-grid{grid-template-columns:1fr}.reference-card svg{height:190px}}@media print{.reference-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.reference-card{background:#fff!important}.reference-card svg{height:145px!important;background:#f8fafc!important}.reference-note{color:#475569!important}}\n\n/* Professional report layout: line diagrams only */
+.gender-reference{margin:12px 0;padding:12px;border:1px solid #d5e1ea;border-radius:12px;background:linear-gradient(135deg,#f7fbff,#edf4fa);break-inside:avoid}.gender-reference-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;color:#163b56}.gender-reference-head b{font-size:13px}.gender-reference-head span{font-size:9px;color:#64748b}.gender-reference-panel{max-width:380px;margin:10px auto 0;text-align:center;padding:8px;background:#fff;border:1px solid #dce5ed;border-radius:10px}.gender-reference-panel[hidden]{display:none!important}.gender-reference-title{font-size:11px;font-weight:700;color:#163b56}.gender-reference-panel svg{display:block;width:100%;height:280px;margin:4px auto}.gender-reference-panel p{font-size:9px;color:#64748b;margin:3px 0}@media print{.gender-reference{background:#f7fbff!important}.gender-reference-panel{break-inside:avoid!important}.gender-reference-panel svg{height:230px!important}}\n.reference-section{margin-top:14px}.reference-note{font-size:10px;color:#64748b;margin:4px 0 8px}.reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.reference-card{min-width:0;border:1px solid #d8e1e9;border-radius:10px;padding:9px;background:#fff;display:flex;flex-direction:column;gap:6px;break-inside:avoid}.reference-card strong{font-size:11px;color:#163b56}.reference-card svg{width:100%;height:175px;background:#f8fafc;border:1px solid #e1e8ef;border-radius:7px}.reference-card span{font-size:9px;color:#475569;line-height:1.7}@media(max-width:620px){.reference-grid{grid-template-columns:1fr}.reference-card svg{height:190px}}@media print{.reference-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.reference-card{background:#fff!important}.reference-card svg{height:145px!important;background:#f8fafc!important}.reference-note{color:#475569!important}}\n\n/* Professional report layout: line diagrams only */
 #backBody,#sideBody{display:none!important}
 .anatomy-figure{background-color:#f8fafc;background-image:linear-gradient(#dbe4ee 1px,transparent 1px),linear-gradient(90deg,#dbe4ee 1px,transparent 1px);background-size:22px 22px}
 .anatomy-figure svg{max-width:100%}
@@ -164,6 +164,37 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
    <div class="point-list" id="sidePointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
  </div>
+ <section class="gender-reference" id="genderReference">
+  <div class="gender-reference-head"><b>تصویر مرجع آناتومیک متناسب با جنسیت</b><span>تصویر آموزشی است و جایگزین تصویر یا اندازه‌گیری فرد نمی‌شود.</span></div>
+  <div class="gender-reference-panel" id="maleReference" hidden>
+   <div class="gender-reference-title">الگوی آناتومیک مردانه · نمای روبه‌رو</div>
+   <svg viewBox="0 0 300 500" role="img" aria-label="تصویر شماتیک آناتومیک مرد بالغ در نمای روبه‌رو">
+    <defs><linearGradient id="maleSkin" x1="0" x2="1"><stop stop-color="#b9c9d8"/><stop offset=".48" stop-color="#edf3f7"/><stop offset="1" stop-color="#9eb2c4"/></linearGradient></defs>
+    <path d="M150 25 C127 25 113 43 114 66 C115 87 129 101 150 103 C171 101 185 87 186 66 C187 43 173 25 150 25Z" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2"/>
+    <path d="M116 112 Q95 111 79 125 L57 202 Q53 217 65 222 Q76 226 82 211 L103 158 L109 236 L111 294 L91 390 Q86 412 99 416 Q112 419 118 398 L150 306 L182 398 Q188 419 201 416 Q214 412 209 390 L189 294 L191 236 L197 158 L218 211 Q224 226 235 222 Q247 217 243 202 L221 125 Q205 111 184 112 L171 108 Q150 118 129 108Z" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M111 236 Q150 250 189 236 M111 294 Q150 307 189 294" fill="none" stroke="#7993a8" stroke-width="1.5"/>
+    <path d="M99 416 L93 476 Q92 488 104 489 L132 489 Q141 487 138 478 L150 306 M201 416 L207 476 Q208 488 196 489 L168 489 Q159 487 162 478 L150 306" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2"/>
+    <path d="M150 16V492 M58 137H242 M104 293H196" stroke="#0f9b8e" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>
+    <g fill="#0f766e"><circle cx="150" cy="112" r="4"/><circle cx="150" cy="236" r="4"/><circle cx="150" cy="294" r="4"/><circle cx="150" cy="416" r="4"/></g>
+    <g fill="#315b78" font-size="10"><text x="244" y="140">شانه</text><text x="201" y="289">لگن</text><text x="211" y="420">زانو</text></g>
+   </svg>
+   <p>نمای آموزشی تناسبات اندام مردانه با محور میانی و خطوط راهنمای شانه، لگن و زانو.</p>
+  </div>
+  <div class="gender-reference-panel" id="femaleReference" hidden>
+   <div class="gender-reference-title">الگوی آناتومیک زنانه · نمای روبه‌رو</div>
+   <svg viewBox="0 0 300 500" role="img" aria-label="تصویر شماتیک آناتومیک زن بالغ در نمای روبه‌رو">
+    <defs><linearGradient id="femaleSkin" x1="0" x2="1"><stop stop-color="#c5c6dc"/><stop offset=".48" stop-color="#f3eff7"/><stop offset="1" stop-color="#aaa9c6"/></linearGradient></defs>
+    <path d="M150 25 C127 25 113 43 114 66 C115 87 129 101 150 103 C171 101 185 87 186 66 C187 43 173 25 150 25Z" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2"/>
+    <path d="M119 111 Q98 111 83 126 L61 202 Q56 218 68 222 Q79 226 85 210 L105 158 L111 236 L115 268 Q106 290 91 315 L89 390 Q85 412 99 416 Q112 419 118 398 L150 306 L182 398 Q188 419 201 416 Q215 412 211 390 L209 315 Q194 290 185 268 L189 236 L195 158 L215 210 Q221 226 232 222 Q244 218 239 202 L217 126 Q202 111 181 111 L169 108 Q150 116 131 108Z" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M111 236 Q150 248 189 236 M115 268 Q150 282 185 268 M91 315 Q150 330 209 315" fill="none" stroke="#9b94b5" stroke-width="1.5"/>
+    <path d="M99 416 L93 476 Q92 488 104 489 L132 489 Q141 487 138 478 L150 306 M201 416 L207 476 Q208 488 196 489 L168 489 Q159 487 162 478 L150 306" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2"/>
+    <path d="M150 16V492 M60 137H240 M91 315H209" stroke="#0f9b8e" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>
+    <g fill="#0f766e"><circle cx="150" cy="112" r="4"/><circle cx="150" cy="236" r="4"/><circle cx="150" cy="315" r="4"/><circle cx="150" cy="416" r="4"/></g>
+    <g fill="#514c75" font-size="10"><text x="242" y="140">شانه</text><text x="212" y="310">لگن</text><text x="211" y="420">زانو</text></g>
+   </svg>
+   <p>نمای آموزشی تناسبات اندام زنانه با محور میانی و خطوط راهنمای شانه، لگن و زانو.</p>
+  </div>
+ </section>
  <section class="reference-section" aria-label="راهنمای تصویری آموزشی">
   <h3 class="section-subtitle">راهنمای تصویری مرجع</h3>
   <p class="reference-note">این دیاگرام‌ها نمونه‌های آموزشی برای درک راستای بدن هستند؛ تصویر یا تشخیص شخص ارزیابی‌شده نیستند.</p>
@@ -245,7 +276,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
-if($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());
+function updateGenderReference(){const g=$('gender')?.value;const m=$('maleReference'),f=$('femaleReference');if(m&&f){m.hidden=g!=='male';f.hidden=g!=='female';}}\nif($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());\n$('gender')?.addEventListener('change',updateGenderReference);updateGenderReference();
 let images={back:null,side:null},objectUrls={back:null,side:null},poseLandmarker=null,lastReport='';
 let calibrations={back:null,side:null};
 function setBodySchematic(gender){
