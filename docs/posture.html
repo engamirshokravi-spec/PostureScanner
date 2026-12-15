@@ -246,6 +246,47 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media print{.report-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.exercise-section{break-inside:avoid!important}.exercise-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}.exercise-card{padding:7px 5px}.exercise-symbol{width:30px;height:30px}}
 
 @media print{#reportTop .report-stat{break-inside:avoid}}
+
+/* Report redesign v2: explicit card-based editorial layout */
+#reportSection{background:#f2f6f9!important;border:1px solid #dce5ed!important;border-radius:22px!important;padding:22px!important;box-shadow:0 16px 42px #173c5612}
+#reportSection>h2{display:flex;align-items:center;gap:10px;color:#163b56!important;font-size:19px!important;border:0!important;padding:0 0 13px!important;margin:0 0 15px!important}
+#reportSection>h2:before{content:"";width:5px;height:26px;border-radius:8px;background:linear-gradient(#1b8796,#163b56)}
+.report-overview{gap:15px!important}
+.print-brand{background:#fff;border:1px solid #dce5ed!important;border-radius:15px;padding:15px 17px!important;box-shadow:0 5px 16px #173c5609}
+.report-intro{background:#fff;border:1px solid #dce5ed;border-radius:13px;padding:13px 15px!important;margin:0!important}
+#reportTop{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+#reportTop .report-stat{min-height:86px;display:flex;flex-direction:column;justify-content:center;gap:5px;border-radius:14px!important;padding:13px!important;background:linear-gradient(145deg,#fff,#edf5f8)!important;border:1px solid #d6e5ec!important;box-shadow:0 5px 14px #173c560a}
+#reportTop .report-stat strong{font-size:17px!important;line-height:1.55}
+.report-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:14px;background:#fff;border:1px solid #dce5ed;border-radius:15px}
+.report-detail{min-width:0;padding:11px 12px;border:1px solid #e1e9ef;border-radius:11px;background:#f7fafc;display:flex;flex-direction:column;gap:4px}
+.report-detail span{font-size:10px;color:#64788a}.report-detail b{font-size:12px;color:#163b56}
+.anatomy-grid{gap:14px!important}
+.anatomy-card{border-radius:16px!important;padding:14px!important;border:1px solid #d8e5ec!important;box-shadow:0 6px 18px #173c5609!important}
+.anatomy-heading{padding-bottom:8px;border-bottom:1px solid #e3ebf0}
+.report-panel{margin-top:15px;padding:17px 18px;border:1px solid #dce5ed;border-radius:17px;background:#fff;box-shadow:0 7px 20px #173c5609;break-inside:avoid}
+.report-panel-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px;padding-bottom:11px;border-bottom:1px solid #e7edf2}
+.report-panel-heading .panel-index{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:#e8f3f6;color:#176477;font-size:11px;font-weight:800}
+.report-panel-heading h3{margin:0;color:#163b56;font-size:15px}
+.report-panel-heading p{margin:2px 0 0;color:#718395;font-size:10px}
+#findings .finding,#recommendations .finding{margin:8px 0!important;padding:11px 13px!important;border-radius:11px!important;box-shadow:none!important;font-size:11px!important}
+.exercise-section{margin-top:15px!important}
+.exercise-title{font-size:15px!important;color:#163b56!important;font-weight:800;margin-bottom:12px}
+.exercise-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exercise-card{border:1px solid #e0e8ee;border-radius:13px;padding:12px;background:linear-gradient(145deg,#fbfdfe,#f1f6f8);display:grid;gap:4px;break-inside:avoid}
+.exercise-card b{font-size:12px;color:#163b56}.exercise-card span{font-size:10px;color:#147486;font-weight:700}.exercise-card small{font-size:10px;color:#617486}
+.exercise-symbol{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e4f1f4;color:#176477;font-weight:800}
+.exercise-note{font-size:9px;color:#718395;margin:12px 0 0}
+@media(max-width:620px){#reportSection{padding:13px!important;border-radius:16px!important}#reportTop{grid-template-columns:repeat(2,minmax(0,1fr))!important}.report-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.report-panel{padding:13px!important}.exercise-grid{grid-template-columns:1fr}}
+@media print{
+ #reportSection{background:#fff!important;border:0!important;box-shadow:none!important;padding:0!important}
+ .print-brand,.report-intro,.report-detail-grid,.report-panel{box-shadow:none!important;background:#fff!important}
+ .report-panel{border:1px solid #cbd5df!important;margin-top:10px!important;padding:12px!important}
+ #reportTop .report-stat{box-shadow:none!important}
+ .report-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .exercise-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .report-panel-heading h3,.exercise-title{color:#163b56!important}
+}
+
 </style>
 </head>
 <body>
@@ -321,9 +362,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   </article>
  </div>
 </div>
-<h3 class="section-subtitle">موارد مشاهده‌شده</h3>
-<div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div><h3 class="section-subtitle">پیشنهادهای قابل اجرا</h3><div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
-<section class="exercise-section"><div class="exercise-title">برنامه حرکتی عمومی پیشنهادی</div><div class="exercise-grid"><article class="exercise-card"><div class="exercise-symbol">↗</div><b>جمع‌کردن چانه</b><span>۲ ست · ۱۰ تکرار</span><small>حرکت آرام سر به عقب، بدون خم‌کردن گردن.</small></article><article class="exercise-card"><div class="exercise-symbol">↔</div><b>بازکردن سینه کنار دیوار</b><span>۲ ست · ۲۰ ثانیه</span><small>کشش ملایم، بدون درد یا فشار مفصل.</small></article><article class="exercise-card"><div class="exercise-symbol">⌁</div><b>پل باسن</b><span>۲ ست · ۱۲ تکرار</span><small>بالا آوردن لگن با حفظ کنترل تنه.</small></article><article class="exercise-card"><div class="exercise-symbol">＋</div><b>برد-داگ</b><span>۲ ست · ۸ تکرار هر سمت</span><small>دست و پای مخالف را با تنه ثابت باز کنید.</small></article></div><p class="exercise-note">این تمرین‌ها عمومی‌اند و نسخه درمانی شخصی‌سازی‌شده نیستند. در صورت درد، بی‌حسی، سرگیجه یا محدودیت حرکتی، تمرین را متوقف کنید.</p></section>
+<section class="report-panel findings-panel">
+ <div class="report-panel-heading"><span class="panel-index">۰۱</span><div><h3>موارد مشاهده‌شده</h3><p>خلاصه یافته‌های استخراج‌شده از تصاویر</p></div></div>
+ <div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div>
+</section>
+<section class="report-panel recommendations-panel">
+ <div class="report-panel-heading"><span class="panel-index">۰۲</span><div><h3>پیشنهادهای قابل اجرا</h3><p>راهنمای عمومی برای پیگیری و بهبود</p></div></div>
+ <div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
+</section>
+<section class="exercise-section report-panel"><div class="exercise-title">برنامه حرکتی عمومی پیشنهادی</div><div class="exercise-grid"><article class="exercise-card"><div class="exercise-symbol">↗</div><b>جمع‌کردن چانه</b><span>۲ ست · ۱۰ تکرار</span><small>حرکت آرام سر به عقب، بدون خم‌کردن گردن.</small></article><article class="exercise-card"><div class="exercise-symbol">↔</div><b>بازکردن سینه کنار دیوار</b><span>۲ ست · ۲۰ ثانیه</span><small>کشش ملایم، بدون درد یا فشار مفصل.</small></article><article class="exercise-card"><div class="exercise-symbol">⌁</div><b>پل باسن</b><span>۲ ست · ۱۲ تکرار</span><small>بالا آوردن لگن با حفظ کنترل تنه.</small></article><article class="exercise-card"><div class="exercise-symbol">＋</div><b>برد-داگ</b><span>۲ ست · ۸ تکرار هر سمت</span><small>دست و پای مخالف را با تنه ثابت باز کنید.</small></article></div><p class="exercise-note">این تمرین‌ها عمومی‌اند و نسخه درمانی شخصی‌سازی‌شده نیستند. در صورت درد، بی‌حسی، سرگیجه یا محدودیت حرکتی، تمرین را متوقف کنید.</p></section>
 <div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش</button><button class="btn primary" id="pdfReport">ذخیره گزارش PDF</button></div>
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
