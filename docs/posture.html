@@ -107,6 +107,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 .capture-check{padding:7px 10px;border-radius:9px;background:#172b40;font-size:13px}
 .capture-check.ok{background:#123d32;color:#9cf2c8}
 @media(max-width:700px){.capture-layout{grid-template-columns:1fr}.capture-video-wrap{min-height:230px}#liveCamera{max-height:48vh}.capture-guide svg{height:170px}.capture-shell{padding:11px}}
+
+/* Real photographic references are report/PDF only; never shown in the app UI. */
+.report-photo-reference{display:none!important;grid-template-columns:1fr;justify-items:center;gap:6px;margin:10px auto 14px;padding:10px;border:1px solid #d5dee7;border-radius:10px;max-width:440px;background:#fff;break-inside:avoid}
+.report-photo-reference[hidden]{display:none!important}
+.report-photo-reference img{display:block;max-height:360px;max-width:100%;width:auto;object-fit:contain}
+.report-photo-heading{font-size:12px;font-weight:700;color:#163b56}
+.report-photo-reference small{font-size:8px;color:#526174;text-align:center;line-height:1.6}
+@media print{
+ .report-photo-reference:not([hidden]){display:grid!important}
+ .report-photo-reference[hidden]{display:none!important}
+ .report-photo-reference img{max-height:300px!important;max-width:100%!important}
+}
 </style>
 </head>
 <body>
@@ -152,6 +164,17 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   <div class="brand-meta"><span>گزارش تحلیلی</span><strong id="reportDate">—</strong></div>
  </div>
  <div class="report-intro"><strong>ارزیابی وضعیت ظاهری بدن</strong><span>تحلیل تصویری دو نما · اندازه‌گیری‌های تخمینی · گزارش غیرتشخیصی</span></div>
+ <section class="report-photo-reference" id="maleReportPhoto" hidden>
+  <div class="report-photo-heading">تصویر مرجع واقعی بدن مردانه</div>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/e/ea/Anatomy_of_a_standing_male.jpg" alt="عکس واقعی مرجع مرد بالغ در حالت ایستاده">
+  <small>عکس مرجع آموزشی عمومی، نه تصویر فرد مورد ارزیابی · عکاس: Bebop7 · مجوز CC BY-SA 4.0</small>
+ </section>
+ <section class="report-photo-reference" id="femaleReportPhoto" hidden>
+  <div class="report-photo-heading">تصویر مرجع واقعی بدن زنانه</div>
+  <img src="https://upload.wikimedia.org/wikipedia/commons/6/65/Front_view_of_a_woman.jpg" alt="عکس واقعی مرجع زن بالغ در حالت ایستاده">
+  <small>عکس مرجع آموزشی عمومی، نه تصویر فرد مورد ارزیابی · عکاس: Mikael Häggström · مجوز CC0</small>
+ </section>
+
  <div class="simple-stats" id="reportTop">
   <div class="report-stat"><span>جنسیت / سن</span><strong>—</strong></div><div class="report-stat"><span>قد</span><strong>—</strong></div><div class="report-stat"><span>وزن</span><strong>—</strong></div><div class="report-stat"><span>BMI</span><strong>—</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>—</strong></div><div class="report-stat"><span>متابولیسم پایه (BMR)</span><strong>—</strong></div>
  </div>
@@ -167,38 +190,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
    <div class="point-list" id="sidePointLabels"><div class="point-empty">پس از تحلیل، ارتفاع نقاط این نما نمایش داده می‌شود.</div></div>
   </article>
  </div>
- <section class="gender-reference" id="genderReference">
-  <div class="gender-reference-head"><b>تصویر مرجع آناتومیک متناسب با جنسیت</b><span>تصویر آموزشی است و جایگزین تصویر یا اندازه‌گیری فرد نمی‌شود.</span></div>
-  <div class="gender-reference-panel" id="maleReference" hidden>
-   <div class="gender-reference-title">الگوی آناتومیک مردانه · نمای روبه‌رو</div>
-   <svg viewBox="0 0 300 500" role="img" aria-label="تصویر شماتیک آناتومیک مرد بالغ در نمای روبه‌رو">
-    <defs><linearGradient id="maleSkin" x1="0" x2="1"><stop stop-color="#b9c9d8"/><stop offset=".48" stop-color="#edf3f7"/><stop offset="1" stop-color="#9eb2c4"/></linearGradient></defs>
-    <path d="M150 25 C127 25 113 43 114 66 C115 87 129 101 150 103 C171 101 185 87 186 66 C187 43 173 25 150 25Z" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2"/>
-    <path d="M116 112 Q95 111 79 125 L57 202 Q53 217 65 222 Q76 226 82 211 L103 158 L109 236 L111 294 L91 390 Q86 412 99 416 Q112 419 118 398 L150 306 L182 398 Q188 419 201 416 Q214 412 209 390 L189 294 L191 236 L197 158 L218 211 Q224 226 235 222 Q247 217 243 202 L221 125 Q205 111 184 112 L171 108 Q150 118 129 108Z" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M111 236 Q150 250 189 236 M111 294 Q150 307 189 294" fill="none" stroke="#7993a8" stroke-width="1.5"/>
-    <path d="M99 416 L93 476 Q92 488 104 489 L132 489 Q141 487 138 478 L150 306 M201 416 L207 476 Q208 488 196 489 L168 489 Q159 487 162 478 L150 306" fill="url(#maleSkin)" stroke="#52718a" stroke-width="2"/>
-    <path d="M150 16V492 M58 137H242 M104 293H196" stroke="#0f9b8e" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>
-    <g fill="#0f766e"><circle cx="150" cy="112" r="4"/><circle cx="150" cy="236" r="4"/><circle cx="150" cy="294" r="4"/><circle cx="150" cy="416" r="4"/></g>
-    <g fill="#315b78" font-size="10"><text x="244" y="140">شانه</text><text x="201" y="289">لگن</text><text x="211" y="420">زانو</text></g>
-   </svg>
-   <p>نمای آموزشی تناسبات اندام مردانه با محور میانی و خطوط راهنمای شانه، لگن و زانو.</p>
-  </div>
-  <div class="gender-reference-panel" id="femaleReference" hidden>
-   <div class="gender-reference-title">الگوی آناتومیک زنانه · نمای روبه‌رو</div>
-   <svg viewBox="0 0 300 500" role="img" aria-label="تصویر شماتیک آناتومیک زن بالغ در نمای روبه‌رو">
-    <defs><linearGradient id="femaleSkin" x1="0" x2="1"><stop stop-color="#c5c6dc"/><stop offset=".48" stop-color="#f3eff7"/><stop offset="1" stop-color="#aaa9c6"/></linearGradient></defs>
-    <path d="M150 25 C127 25 113 43 114 66 C115 87 129 101 150 103 C171 101 185 87 186 66 C187 43 173 25 150 25Z" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2"/>
-    <path d="M119 111 Q98 111 83 126 L61 202 Q56 218 68 222 Q79 226 85 210 L105 158 L111 236 L115 268 Q106 290 91 315 L89 390 Q85 412 99 416 Q112 419 118 398 L150 306 L182 398 Q188 419 201 416 Q215 412 211 390 L209 315 Q194 290 185 268 L189 236 L195 158 L215 210 Q221 226 232 222 Q244 218 239 202 L217 126 Q202 111 181 111 L169 108 Q150 116 131 108Z" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2" stroke-linejoin="round"/>
-    <path d="M111 236 Q150 248 189 236 M115 268 Q150 282 185 268 M91 315 Q150 330 209 315" fill="none" stroke="#9b94b5" stroke-width="1.5"/>
-    <path d="M99 416 L93 476 Q92 488 104 489 L132 489 Q141 487 138 478 L150 306 M201 416 L207 476 Q208 488 196 489 L168 489 Q159 487 162 478 L150 306" fill="url(#femaleSkin)" stroke="#716d91" stroke-width="2"/>
-    <path d="M150 16V492 M60 137H240 M91 315H209" stroke="#0f9b8e" stroke-width="1.5" stroke-dasharray="5 5" opacity=".8"/>
-    <g fill="#0f766e"><circle cx="150" cy="112" r="4"/><circle cx="150" cy="236" r="4"/><circle cx="150" cy="315" r="4"/><circle cx="150" cy="416" r="4"/></g>
-    <g fill="#514c75" font-size="10"><text x="242" y="140">شانه</text><text x="212" y="310">لگن</text><text x="211" y="420">زانو</text></g>
-   </svg>
-   <p>نمای آموزشی تناسبات اندام زنانه با محور میانی و خطوط راهنمای شانه، لگن و زانو.</p>
-  </div>
- </section>
-
 </div>
 <h3 class="section-subtitle">موارد مشاهده‌شده</h3>
 <div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div><h3 class="section-subtitle">پیشنهادهای قابل اجرا</h3><div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
@@ -234,48 +225,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </main><footer>PostureScanner · پردازش تصویر در مرورگر · بدون بارگذاری عکس به سرور</footer>
 <script type="module">
 const $=id=>document.getElementById(id);
-function updateGenderReference(){const g=$('gender')?.value;const m=$('maleReference'),f=$('femaleReference');if(m&&f){m.hidden=g!=='male';f.hidden=g!=='female';}}
+function updateReportPhoto(){const g=$('gender')?.value;const m=$('maleReportPhoto'),f=$('femaleReportPhoto');if(m&&f){m.hidden=g!=='male';f.hidden=g!=='female';}}
 if($('reportDate')) $('reportDate').textContent=new Intl.DateTimeFormat('fa-IR',{dateStyle:'long'}).format(new Date());
-$('gender')?.addEventListener('change',updateGenderReference);updateGenderReference();
+$('gender')?.addEventListener('change',updateReportPhoto);updateReportPhoto();
 let images={back:null,side:null},objectUrls={back:null,side:null},poseLandmarker=null,lastReport='';
 let imageLoadPromises={back:null,side:null};
 let calibrations={back:null,side:null};
-function setBodySchematic(gender){
- const female=gender==='female',back=$('backBody'),side=$('sideBody');
- if(!back||!side)return;
- const skin='url(#bodyShade)',sideSkin='url(#sideBodyShade)';
- const shoulder=female?43:53,hip=female?39:34,waist=female?25:31;
- back.innerHTML=`
- <defs>
-  <linearGradient id="bodyShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2d7c3"/><stop offset=".42" stop-color="#c99579"/><stop offset="1" stop-color="#8d6254"/></linearGradient>
-  <linearGradient id="limbShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#81594d"/><stop offset=".42" stop-color="#d5a58b"/><stop offset="1" stop-color="#9d705e"/></linearGradient>
-  <linearGradient id="hairShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30231f"/><stop offset="1" stop-color="#624337"/></linearGradient>
- </defs>
- <g stroke="#f3d9c8" stroke-width="1.5" stroke-linejoin="round">
-  <path d="M157 111 Q137 119 130 151 L113 230 Q108 251 119 258 Q130 263 137 241 L158 179 L164 260 L151 353 Q146 371 150 398 L137 520 Q134 548 143 578 Q149 591 160 582 L177 463 L180 394 L183 463 L200 582 Q211 591 217 578 Q226 548 223 520 L210 398 Q214 371 209 353 L196 260 L202 179 L223 241 Q230 263 241 258 Q252 251 247 230 L230 151 Q223 119 203 111Z" fill="url(#limbShade)"/>
-  <path d="M180 ${female?112:109} C159 111 143 124 137 148 Q132 176 145 206 Q153 228 150 254 L${180-hip} 292 Q${180-hip-4} 322 153 347 Q161 370 180 373 Q199 370 207 347 Q${180+hip+4} 322 ${180+hip} 292 L210 254 Q207 228 215 206 Q228 176 223 148 C217 124 201 111 180 ${female?112:109}Z" fill="${skin}"/>
-  <path d="M180 64 C157 64 145 81 147 101 Q149 127 180 137 Q211 127 213 101 C215 81 203 64 180 64Z" fill="${skin}"/>
-  <path d="M148 96 Q140 57 180 54 Q220 57 212 96 Q207 82 198 79 Q181 91 161 80 Q155 88 148 96Z" fill="url(#hairShade)" stroke="#4a332d"/>
-  <path d="M165 132 Q180 143 195 132 L198 151 Q180 165 162 151Z" fill="${skin}"/>
-  <path d="M180 158 Q174 220 180 276 Q174 321 180 361" fill="none" stroke="#80594c" stroke-opacity=".48" stroke-width="2"/>
-  <path d="M145 174 Q180 190 215 174 M151 291 Q180 306 209 291 M157 349 Q180 360 203 349" fill="none" stroke="#80594c" stroke-opacity=".38" stroke-width="2"/>
-  <path d="M157 383 Q145 423 149 462 L143 553 M203 383 Q215 423 211 462 L217 553" fill="none" stroke="#f0cbb5" stroke-opacity=".45" stroke-width="3"/>
- </g>`;
- side.innerHTML=`
- <defs>
-  <linearGradient id="sideBodyShade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d7c3"/><stop offset=".48" stop-color="#c99579"/><stop offset="1" stop-color="#80594d"/></linearGradient>
-  <linearGradient id="sideHair" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30231f"/><stop offset="1" stop-color="#624337"/></linearGradient>
- </defs>
- <g stroke="#f3d9c8" stroke-width="1.5" stroke-linejoin="round">
-  <path d="M171 139 Q151 158 151 190 Q148 219 163 247 Q172 269 159 303 Q148 337 158 368 Q166 391 160 423 L145 522 Q141 552 151 580 Q158 591 169 581 L190 475 Q199 438 203 403 Q211 365 204 333 Q198 302 208 270 Q220 239 218 206 Q217 172 196 148Z" fill="url(#sideBodyShade)"/>
-  <path d="M175 64 Q151 65 151 96 Q151 121 171 137 Q183 144 198 132 Q214 119 211 94 Q208 65 185 63Z" fill="url(#sideBodyShade)"/>
-  <path d="M151 99 Q143 59 179 54 Q215 58 211 100 Q202 81 189 80 Q171 91 157 80Z" fill="url(#sideHair)" stroke="#4a332d"/>
-  <path d="M171 137 Q190 151 202 139 L205 160 Q189 173 166 157Z" fill="url(#sideBodyShade)"/>
-  <path d="M164 178 Q188 202 177 239 Q169 269 184 296 Q197 326 185 362 Q177 389 187 420" fill="none" stroke="#80594c" stroke-opacity=".5" stroke-width="2"/>
-  <path d="M158 251 Q181 264 207 250 M158 364 Q182 378 205 364" fill="none" stroke="#80594c" stroke-opacity=".35" stroke-width="2"/>
-  <path d="M188 395 Q204 432 198 469 L169 574 Q164 591 153 581 Q143 573 147 550 L161 449 Q165 419 160 394" fill="url(#sideBodyShade)"/>
- </g>`;
-}
 const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recommendationsEl=$('recommendations');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
@@ -494,7 +449,7 @@ $('analyze').onclick=async()=>{
   const detector=await loadPose(),bmi=weightKg/Math.pow(heightCm/100,2);
   const bmr=10*weightKg+6.25*heightCm-5*age+(gender==='male'?5:-161),tdee=bmr*activityFactor;
   const minWeight=18.5*Math.pow(heightCm/100,2),maxWeight=24.9*Math.pow(heightCm/100,2);
-  setBodySchematic(gender);
+  updateReportPhoto();
   $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>';
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
