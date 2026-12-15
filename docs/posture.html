@@ -231,6 +231,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  #findings .finding,#recommendations .finding{break-inside:avoid!important}
 }
 #waistCm{max-width:130px}
+/* Reference-inspired report additions */
+.report-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px}
+.report-detail{padding:8px 10px;border:1px solid #dce5ed;border-radius:8px;background:#f8fafc;display:flex;justify-content:space-between;gap:8px;font-size:10px}
+.report-detail span{color:#607487}.report-detail b{color:#153b59;text-align:left;direction:ltr}
+.exercise-section{margin-top:16px;border:1px solid #cbdde7;border-radius:12px;overflow:hidden;background:#f7fafc;break-inside:avoid}
+.exercise-title{padding:8px 12px;background:linear-gradient(90deg,#17465f,#087f8c);color:#fff;font-weight:800;text-align:center;font-size:13px}
+.exercise-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.exercise-card{padding:10px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-left:1px solid #d7e2e9;min-width:0}
+.exercise-card:last-child{border-left:0}.exercise-symbol{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e1f1f3;color:#087f8c;font-size:24px;font-weight:800}
+.exercise-card b{font-size:10px;color:#183d56}.exercise-card span{font-size:9px;color:#087f8c;font-weight:700}.exercise-card small{font-size:8px;color:#526779;line-height:1.6}
+.exercise-note{margin:0;padding:7px 10px;border-top:1px solid #d7e2e9;color:#526779;font-size:8px;line-height:1.7}
+@media(max-width:620px){.report-detail-grid{grid-template-columns:1fr 1fr}.exercise-grid{grid-template-columns:1fr 1fr}.exercise-card:nth-child(2){border-left:0}.exercise-card:nth-child(-n+2){border-bottom:1px solid #d7e2e9}}
+@media print{.report-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.exercise-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}.exercise-section{break-inside:avoid!important}.exercise-title{-webkit-print-color-adjust:exact;print-color-adjust:exact}.exercise-card{padding:7px 5px}.exercise-symbol{width:30px;height:30px}}
+
 @media print{#reportTop .report-stat{break-inside:avoid}}
 </style>
 </head>
@@ -293,6 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="simple-stats" id="reportTop">
   <div class="report-stat"><span>جنسیت / سن</span><strong>—</strong></div><div class="report-stat"><span>قد</span><strong>—</strong></div><div class="report-stat"><span>وزن</span><strong>—</strong></div><div class="report-stat"><span>BMI</span><strong>—</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>—</strong></div><div class="report-stat"><span>متابولیسم پایه (BMR)</span><strong>—</strong></div>
  </div>
+ <div class="report-detail-grid" id="bodyDetails"></div>
  <div class="anatomy-grid">
   <article class="anatomy-card">
    <div class="anatomy-heading"><b>نمای روبه‌رو / پشت</b><span>راستای شانه، لگن و پاها</span></div>
@@ -308,6 +323,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 </div>
 <h3 class="section-subtitle">موارد مشاهده‌شده</h3>
 <div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div><h3 class="section-subtitle">پیشنهادهای قابل اجرا</h3><div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
+<section class="exercise-section"><div class="exercise-title">برنامه حرکتی عمومی پیشنهادی</div><div class="exercise-grid"><article class="exercise-card"><div class="exercise-symbol">↗</div><b>جمع‌کردن چانه</b><span>۲ ست · ۱۰ تکرار</span><small>حرکت آرام سر به عقب، بدون خم‌کردن گردن.</small></article><article class="exercise-card"><div class="exercise-symbol">↔</div><b>بازکردن سینه کنار دیوار</b><span>۲ ست · ۲۰ ثانیه</span><small>کشش ملایم، بدون درد یا فشار مفصل.</small></article><article class="exercise-card"><div class="exercise-symbol">⌁</div><b>پل باسن</b><span>۲ ست · ۱۲ تکرار</span><small>بالا آوردن لگن با حفظ کنترل تنه.</small></article><article class="exercise-card"><div class="exercise-symbol">＋</div><b>برد-داگ</b><span>۲ ست · ۸ تکرار هر سمت</span><small>دست و پای مخالف را با تنه ثابت باز کنید.</small></article></div><p class="exercise-note">این تمرین‌ها عمومی‌اند و نسخه درمانی شخصی‌سازی‌شده نیستند. در صورت درد، بی‌حسی، سرگیجه یا محدودیت حرکتی، تمرین را متوقف کنید.</p></section>
 <div class="actions" style="margin-top:12px"><button class="btn" id="copy">کپی گزارش</button><button class="btn primary" id="pdfReport">ذخیره گزارش PDF</button></div>
 <p class="muted">گزارش کوتاه و تخمینی است؛ عکس اصلی در PDF قرار نمی‌گیرد.</p>
 <div id="metrics" hidden></div><div id="report" hidden></div><canvas id="diagramBack" width="520" height="620" hidden></canvas><canvas id="diagramSide" width="520" height="620" hidden></canvas>
@@ -578,7 +594,9 @@ $('analyze').onclick=async()=>{
    set(prefix+'PhotoHeight',heightCm+' cm');set(prefix+'PhotoWeight',weightKg+' kg');
   }
   $('reportPersonName').textContent=personName;
-  $('reportTop').innerHTML='<div class="report-stat"><span>جنسیت / سن</span><strong>'+(gender==='female'?'زن':'مرد')+' / '+age+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>BMI</span><strong>'+bmi.toFixed(1)+'</strong></div><div class="report-stat"><span>محدوده وزن مرجع بزرگسالان</span><strong>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</strong></div><div class="report-stat"><span>متابولیسم پایه BMR</span><strong>'+Math.round(bmr)+' kcal/day</strong></div><div class="report-stat"><span>مصرف روزانه با فعالیت (TDEE)</span><strong>'+Math.round(tdee)+' kcal/day</strong></div>'+(waistCm===null?'':'<div class="report-stat"><span>دور کمر</span><strong>'+waistCm.toFixed(1)+' cm</strong></div><div class="report-stat"><span>نسبت دور کمر به قد</span><strong>'+waistRatio.toFixed(2)+'</strong></div><div class="report-stat"><span>ارزیابی غربالگری دور کمر</span><strong>'+waistAssessment+'</strong></div>');
+   const bmiLabel=bmi<18.5?'پایین‌تر از محدوده مرجع':bmi<25?'در محدوده مرجع':bmi<30?'بالاتر از محدوده مرجع':'بالا؛ نیازمند تفسیر فردی';
+   $('reportTop').innerHTML='<div class="report-stat"><span>شاخص توده بدنی BMI</span><strong>'+bmi.toFixed(1)+' · '+bmiLabel+'</strong></div><div class="report-stat"><span>قد</span><strong>'+heightCm+' cm</strong></div><div class="report-stat"><span>وزن</span><strong>'+weightKg+' kg</strong></div><div class="report-stat"><span>نسبت دور کمر به قد</span><strong>'+(waistCm===null?'ثبت نشده':waistRatio.toFixed(2))+'</strong></div>';
+   $('bodyDetails').innerHTML='<div class="report-detail"><span>محدوده وزن مرجع بزرگسالان</span><b>'+minWeight.toFixed(1)+'–'+maxWeight.toFixed(1)+' kg</b></div><div class="report-detail"><span>متابولیسم پایه تخمینی BMR</span><b>'+Math.round(bmr)+' kcal/day</b></div><div class="report-detail"><span>مصرف روزانه تخمینی TDEE</span><b>'+Math.round(tdee)+' kcal/day</b></div>'+(waistCm===null?'':'<div class="report-detail"><span>دور کمر</span><b>'+waistCm.toFixed(1)+' cm</b></div><div class="report-detail"><span>غربالگری نسبت دور کمر به قد</span><b>'+waistAssessment+'</b></div>')+'<div class="report-detail"><span>جنسیت / سن</span><b>'+(gender==='female'?'زن':'مرد')+' / '+age+' سال</b></div>';
   const bmiLabel=bmi<18.5?'کمتر از محدوده مرجع بزرگسالان':bmi<25?'محدوده مرجع بزرگسالان':bmi<30?'بالاتر از محدوده مرجع بزرگسالان':'بالا؛ نیازمند تفسیر متناسب با شرایط فرد';
   const names={leftShoulder:11,rightShoulder:12,leftEar:7,rightEar:8,leftHip:23,rightHip:24,leftKnee:25,rightKnee:26,leftAnkle:27,rightAnkle:28};
   let combined='گزارش ارزیابی وضعیت بدن\n';
