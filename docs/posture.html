@@ -217,8 +217,6 @@ function loadGalleryImage(e,view){
  if(!f.type.startsWith('image/')){alert('فایل تصویر انتخاب کنید.');e.target.value='';return}
  $('view').value=view;
  if(objectUrls[view])URL.revokeObjectURL(objectUrls[view]);
- if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- $('camera').srcObject=null;$('camera').style.display='none';$('snapBtn').hidden=true;
  const url=URL.createObjectURL(f);objectUrls[view]=url;const im=new Image();
  im.onload=()=>{images[view]=im;calibrations[view]=null;$('imageState').textContent='عکس '+(view==='back'?'روبه‌رو / پشت':'پهلو')+' دریافت شد و برای تحلیل آماده است.';$('status').textContent='عکس نمای '+(view==='back'?'پشت':'پهلو')+' ثبت شد. '+(images.back&&images.side?'هر دو نما آماده تحلیل‌اند.':'حالا عکس نمای دیگر را هم انتخاب کنید.')};
  im.onerror=()=>{$('status').textContent='خواندن تصویر ناموفق بود.'};
@@ -439,6 +437,6 @@ $('pdfReport').onclick=()=>{
  }catch(e){$('status').textContent='باز کردن خروجی PDF ناموفق بود: '+e.message}
 };
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
-window.addEventListener('pagehide',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}});
+
 </script>
 </body></html>
