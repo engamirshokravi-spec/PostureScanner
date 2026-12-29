@@ -394,10 +394,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="report-panel-heading"><span class="panel-index">۰۱</span><div><h3>موارد مشاهده‌شده</h3><p>خلاصه یافته‌های استخراج‌شده از تصاویر</p></div></div>
  <div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div>
 </section>
-<section class="report-panel recommendations-panel">
- <div class="report-panel-heading"><span class="panel-index">۰۲</span><div><h3>پیشنهادهای قابل اجرا</h3><p>راهنمای عمومی برای پیگیری و بهبود</p></div></div>
- <div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
-</section>
 <section class="exercise-section report-panel coach-writein">
  <div class="report-panel-heading"><span class="panel-index">۰۳</span><div><h3>حرکات اصلاحی پیشنهادی</h3><p>تکمیل توسط مربی</p></div></div>
  <div class="coach-writing-lines" aria-label="فضای خالی برای نوشتن مربی">
@@ -785,15 +781,15 @@ $('analyze').onclick=async()=>{
   if(findings.some(x=>x.includes('محور پاها:')||x.includes('راستای پا قابل محاسبه نیست'))) recommendations.push('محور پاها در این برنامه از نقاط تخمینی ران، زانو و مچ محاسبه می‌شود و غربالگری پزشکی نیست؛ برای تشخیص قطعی انحراف استخوانی، معاینه و در صورت نیاز تصویربرداری ایستاده تمام‌قد لازم است.');
   recommendations.push('برای پاسچر بهتر، هر ۳۰ تا ۶۰ دقیقه وقفه حرکتی کوتاه داشته باشید و تمرین‌های ملایم تقویت تنه و پشت را بدون ایجاد درد انجام دهید.');
   recommendationsEl.innerHTML=recommendations.map(x=>'<div class="finding neutral">'+x+'</div>').join('');
-  combined+='\n\nپیشنهادهای قابل اجرا:\n'+recommendations.map(x=>'• '+x).join('\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
+  combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
+  let historyStatus='';
   try{
-   const savedId=await saveVisit({createdAt:Date.now(),personName,gender,age,heightCm,weightKg,waistCm,activityFactor,reportText:combined,reportHtml:$('reportSection').innerHTML});
-   await refreshVisitList();
-   $('status').textContent+=' گزارش در پرونده‌های همین گوشی ذخیره شد.';
-  }catch(saveError){$('status').textContent+=' اما ذخیره پرونده انجام نشد: '+saveError.message}
-  const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
+   await saveVisit({createdAt:Date.now(),personName,gender,age,heightCm,weightKg,waistCm,activityFactor,reportText:combined,reportHtml:$('reportSection').innerHTML});
+   await refreshVisitList();historyStatus=' گزارش در پرونده‌های همین گوشی ذخیره شد.';
+  }catch(saveError){historyStatus='؛ ذخیره پرونده انجام نشد: '+saveError.message}
+  const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.'+historyStatus;
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
 let visitDbPromise=null;
