@@ -298,6 +298,11 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  .coach-writing-lines>div{border-bottom:1px solid #9aa8b4!important}
 }
 
+
+.history-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.history-toolbar input{flex:1;min-width:170px}
+.history-list{display:grid;gap:8px}.history-item{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#0e1928}.history-item-main{display:grid;gap:2px;min-width:0}.history-item-main strong{font-size:13px}.history-item-main span{font-size:11px;color:var(--muted)}.history-item-actions{display:flex;gap:6px;flex-wrap:wrap}
+.history-modal{position:fixed;inset:0;z-index:10000;background:#000b;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px}.history-modal[hidden]{display:none!important}.history-modal-card{width:min(900px,100%);background:#fff;color:#172b3b;border-radius:14px;padding:12px;min-height:80vh}.history-modal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;background:#fff;padding:6px 0 12px;z-index:1}.history-modal-head strong{font-size:15px}.history-modal-card .report-overview{box-shadow:none}.history-modal-card .actions{display:none!important}
+
 </style>
 </head>
 <body>
@@ -336,6 +341,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 <p class="muted" id="status">برای تحلیل ترکیبی، عکس روبه‌رو (یا پشت) و عکس پهلو را انتخاب کنید.</p>
 <div class="note">کالیبراسیون خودکار بر اساس قد واردشده و تخمین نقاط سر و مچ پا انجام می‌شود. به‌علت زاویه دوربین، پوشیدگی اندام‌ها و پرسپکتیو، اندازه‌های سانتی‌متری تقریبی‌اند.</div>
 </section>
+<section class="card" id="historySection">
+<h2>پرونده‌ها و سوابق مراجعه‌کنندگان</h2>
+<p class="muted">گزارش هر ارزیابی به‌صورت خودکار فقط روی همین گوشی ذخیره می‌شود. عکس‌های اصلی ذخیره نمی‌شوند.</p>
+<div class="history-toolbar"><input id="historySearch" type="search" placeholder="جست‌وجو بر اساس نام مراجعه‌کننده"><button class="btn" type="button" id="refreshHistory">به‌روزرسانی</button></div>
+<div id="historyList" class="history-list"><p class="muted">در حال بررسی سوابق ذخیره‌شده…</p></div>
+</section>
+<div id="historyModal" class="history-modal" hidden>
+ <div class="history-modal-card">
+  <div class="history-modal-head"><strong id="historyModalTitle">گزارش قبلی</strong><button class="btn" type="button" id="closeHistory">بستن</button></div>
+  <div id="historyPreview"></div>
+ </div>
+</div>
 <section class="card" id="reportSection">
 <h2>۳) گزارش وضعیت بدن</h2>
 <div class="report-overview">
@@ -771,9 +788,80 @@ $('analyze').onclick=async()=>{
   combined+='\n\nپیشنهادهای قابل اجرا:\n'+recommendations.map(x=>'• '+x).join('\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
+  try{
+   const savedId=await saveVisit({createdAt:Date.now(),personName,gender,age,heightCm,weightKg,waistCm,activityFactor,reportText:combined,reportHtml:$('reportSection').innerHTML});
+   await refreshVisitList();
+   $('status').textContent+=' گزارش در پرونده‌های همین گوشی ذخیره شد.';
+  }catch(saveError){$('status').textContent+=' اما ذخیره پرونده انجام نشد: '+saveError.message}
   const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
+let visitDbPromise=null;
+function openVisitDb(){
+ if(visitDbPromise)return visitDbPromise;
+ visitDbPromise=new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){reject(new Error('ذخیره‌سازی محلی در این دستگاه در دسترس نیست.'));return}
+  const req=indexedDB.open('PostureScannerLocal',1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('visits')){const store=db.createObjectStore('visits',{keyPath:'id',autoIncrement:true});store.createIndex('createdAt','createdAt',{unique:false});store.createIndex('personName','personName',{unique:false})}};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('بازکردن پایگاه داده ناموفق بود.'));
+ });
+ return visitDbPromise;
+}
+async function saveVisit(record){
+ const db=await openVisitDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('visits','readwrite'),req=tx.objectStore('visits').add(record);
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('ذخیره گزارش ناموفق بود.'));
+  tx.onabort=()=>reject(tx.error||new Error('تراکنش ذخیره‌سازی لغو شد.'));
+ });
+}
+async function getVisitRecords(){
+ const db=await openVisitDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('visits','readonly'),req=tx.objectStore('visits').getAll();
+  req.onsuccess=()=>resolve((req.result||[]).sort((a,b)=>b.createdAt-a.createdAt));req.onerror=()=>reject(req.error||new Error('خواندن سوابق ناموفق بود.'));
+ });
+}
+async function deleteVisit(id){
+ const db=await openVisitDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('visits','readwrite');tx.objectStore('visits').delete(id);
+  tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('حذف پرونده ناموفق بود.'));
+ });
+}
+function renderVisitRecords(records){
+ const list=$('historyList');if(!list)return;list.innerHTML='';
+ const query=($('historySearch')?.value||'').trim().toLocaleLowerCase('fa');
+ const filtered=records.filter(r=>(r.personName||'').toLocaleLowerCase('fa').includes(query));
+ if(!filtered.length){const p=document.createElement('p');p.className='muted';p.textContent=query?'پرونده‌ای با این نام پیدا نشد.':'هنوز گزارشی ذخیره نشده است.';list.appendChild(p);return}
+ for(const r of filtered){
+  const item=document.createElement('div');item.className='history-item';
+  const main=document.createElement('div');main.className='history-item-main';
+  const name=document.createElement('strong');name.textContent=r.personName||'بدون نام';
+  const meta=document.createElement('span');meta.textContent=new Date(r.createdAt).toLocaleString('fa-IR')+' · '+(r.heightCm||'—')+' سانتی‌متر · '+(r.weightKg||'—')+' کیلوگرم';
+  main.append(name,meta);
+  const actions=document.createElement('div');actions.className='history-item-actions';
+  const view=document.createElement('button');view.className='btn primary';view.type='button';view.textContent='مشاهده گزارش';view.onclick=()=>showVisitRecord(r);
+  const del=document.createElement('button');del.className='btn warn';del.type='button';del.textContent='حذف';del.onclick=async()=>{if(!confirm('این گزارش از حافظه همین گوشی حذف شود؟'))return;try{await deleteVisit(r.id);await refreshVisitList()}catch(e){alert(e.message)}};
+  actions.append(view,del);item.append(main,actions);list.appendChild(item);
+ }
+}
+async function refreshVisitList(){
+ try{renderVisitRecords(await getVisitRecords())}
+ catch(e){const list=$('historyList');if(list)list.textContent='خطا در خواندن پرونده‌های محلی: '+e.message}
+}
+function showVisitRecord(record){
+ $('historyModalTitle').textContent=(record.personName||'گزارش قبلی')+' · '+new Date(record.createdAt).toLocaleDateString('fa-IR');
+ const preview=$('historyPreview');preview.innerHTML=record.reportHtml||'<p>نمایش گزارش ذخیره‌شده ممکن نیست.</p>';
+ preview.querySelectorAll('.actions,button').forEach(el=>el.remove());
+ $('historyModal').hidden=false;
+}
+$('refreshHistory')?.addEventListener('click',refreshVisitList);
+$('historySearch')?.addEventListener('input',()=>getVisitRecords().then(renderVisitRecords).catch(()=>{}));
+$('closeHistory')?.addEventListener('click',()=>$('historyModal').hidden=true);
+$('historyModal')?.addEventListener('click',e=>{if(e.target===$('historyModal'))$('historyModal').hidden=true});
+refreshVisitList();
+
 let pdfLibraryPromise=null;
 function loadPdfLibrary(){
  if(window.html2pdf)return Promise.resolve(window.html2pdf);
