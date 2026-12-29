@@ -381,10 +381,6 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  <div class="report-panel-heading"><span class="panel-index">۰۱</span><div><h3>موارد مشاهده‌شده</h3><p>خلاصه یافته‌های استخراج‌شده از تصاویر</p></div></div>
  <div id="findings"><div class="finding neutral">پس از تحلیل عکس‌ها، موارد قابل مشاهده اینجا نوشته می‌شوند.</div></div>
 </section>
-<section class="report-panel recommendations-panel">
- <div class="report-panel-heading"><span class="panel-index">۰۲</span><div><h3>پیشنهادهای قابل اجرا</h3><p>راهنمای عمومی برای پیگیری و بهبود</p></div></div>
- <div id="recommendations"><div class="finding neutral">پس از تحلیل، پیشنهادها نمایش داده می‌شوند.</div></div>
-</section>
 <section class="exercise-section report-panel coach-writein">
  <div class="report-panel-heading"><span class="panel-index">۰۳</span><div><h3>حرکات اصلاحی پیشنهادی</h3><p>تکمیل توسط مربی</p></div></div>
  <div class="coach-writing-lines" aria-label="فضای خالی برای نوشتن مربی">
@@ -429,7 +425,7 @@ $('gender')?.addEventListener('change',updateReportPhoto);updateReportPhoto();
 let images={back:null,side:null},objectUrls={back:null,side:null},poseLandmarker=null,lastReport='';
 let imageLoadPromises={back:null,side:null};
 let calibrations={back:null,side:null};
-const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recommendationsEl=$('recommendations');
+const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings');
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
  if(poseLandmarker)return poseLandmarker;
@@ -765,8 +761,7 @@ $('analyze').onclick=async()=>{
   if(!allMetrics.length)throw new Error('در هیچ‌یک از دو عکس نقاط کافی شناسایی نشد.');
   if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');
   const recommendations=[];
-  recommendationsEl.innerHTML='<div class="coach-lines" aria-label="کادر خالی برای یادداشت مربی"><div></div><div></div><div></div><div></div><div></div></div>';
-  combined+='\n\nحرکات اصلاحی پیشنهادی (تکمیل توسط مربی):\n________________________________________\n________________________________________\n________________________________________\n________________________________________\n________________________________________';combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
+combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
   const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
