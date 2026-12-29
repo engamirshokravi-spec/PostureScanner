@@ -785,43 +785,66 @@ function loadPdfLibrary(){
  });
  return pdfLibraryPromise;
 }
-$('pdfReport').onclick=async()=>{
- if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
- // Native Android WebView cannot reliably download html2pdf blobs; use Android's print-to-PDF flow.
- if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
-  $('status').textContent='گزارش آماده است. در پنجره چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.';
-  let printStyle=document.getElementById('android-report-print-style');
-  if(!printStyle){
-   printStyle=document.createElement('style');printStyle.id='android-report-print-style';
-   printStyle.textContent='@media print{body>*:not(#reportSection){display:none!important}#reportSection{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:12px!important;background:#fff!important;box-shadow:none!important}}';
-   document.head.appendChild(printStyle);
-   window.addEventListener('afterprint',()=>printStyle.remove(),{once:true});
-  }
-  try{window.AndroidPdf.printReport()}catch(e){printStyle.remove();$('status').textContent='باز کردن پنجره ذخیره PDF ناموفق بود: '+e.message}
-  return;
- }
- const btn=$('pdfReport');btn.disabled=true;
- $('status').textContent='در حال ساخت فایل PDF؛ لطفاً صفحه را نبندید...';
- try{
-  const html2pdf=await loadPdfLibrary();
-  const clone=$('reportSection').cloneNode(true);
-  clone.querySelectorAll('.actions,button').forEach(el=>el.remove());
-  clone.style.cssText='display:block!important;width:780px;max-width:none;margin:0;padding:18px;background:#fff;color:#172b3b;border:0;border-radius:0;box-shadow:none;direction:rtl;font-family:Tahoma,Arial,sans-serif;box-sizing:border-box';
-  await html2pdf().set({
-   margin:[8,7,8,7],
-   filename:'PostureScanner-report.pdf',
-   image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:820,scrollY:0},
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-   pagebreak:{mode:['css','legacy']}
-  }).from(clone).save();
-  $('status').textContent='ساخت PDF انجام شد. پوشه دانلودها را بررسی کنید.';
- }catch(e){
-  $('status').textContent='ساخت مستقیم PDF ناموفق بود: '+e.message+'؛ در حال تلاش برای باز کردن چاپ...';
-  try{window.focus();window.print()}catch(printError){$('status').textContent+=' چاپ نیز اجرا نشد: '+printError.message}
- }finally{btn.disabled=false}
-};
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
 
 </script>
+
+<script>
+(function(){
+ const button=document.getElementById('pdfReport');
+ if(!button)return;
+ button.addEventListener('click',async function(){
+  const status=document.getElementById('status');
+  const report=document.getElementById('report');
+  const reportText=report ? report.textContent.trim() : '';
+  if(!reportText){
+   if(status)status.textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';
+   return;
+  }
+  if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
+   if(status)status.textContent='در حال باز کردن پنجره چاپ؛ گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
+   let style=document.getElementById('android-report-print-style');
+   if(!style){
+    style=document.createElement('style');
+    style.id='android-report-print-style';
+    style.textContent='@media print{body>*:not(main){display:none!important}main>section:not(#reportSection){display:none!important}#reportSection{display:block!important;position:static!important;width:100%!important;margin:0!important;padding:12px!important;background:#fff!important;box-shadow:none!important}}';
+    document.head.appendChild(style);
+   }
+   try{window.AndroidPdf.printReport();}
+   catch(e){style.remove();if(status)status.textContent='اجرای چاپ اندروید ناموفق بود: '+(e.message||e);}
+   return;
+  }
+  const oldText=button.textContent;
+  button.disabled=true;
+  if(status)status.textContent='در حال آماده‌سازی PDF...';
+  try{
+   if(!window.html2pdf){
+    await new Promise((resolve,reject)=>{
+     const script=document.createElement('script');
+     script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+     script.onload=resolve;script.onerror=()=>reject(new Error('کتابخانه PDF بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.'));
+     document.head.appendChild(script);
+    });
+   }
+   if(!window.html2pdf)throw new Error('ابزار ساخت PDF در دسترس نیست.');
+   const section=document.getElementById('reportSection');
+   if(!section)throw new Error('بخش گزارش پیدا نشد.');
+   const clone=section.cloneNode(true);
+   clone.querySelectorAll('.actions,button').forEach(el=>el.remove());
+   clone.style.cssText='display:block!important;width:780px;max-width:none;margin:0;padding:18px;background:#fff;color:#172b3b;border:0;border-radius:0;box-shadow:none;direction:rtl;font-family:Tahoma,Arial,sans-serif;box-sizing:border-box';
+   await window.html2pdf().set({
+    margin:[8,7,8,7],filename:'PostureScanner-report.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:820,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['css','legacy']}
+   }).from(clone).save();
+   if(status)status.textContent='ساخت PDF انجام شد. پوشه دانلودها را بررسی کنید.';
+  }catch(e){
+   if(status)status.textContent='ساخت PDF ناموفق بود: '+(e.message||e);
+  }finally{button.disabled=false;button.textContent=oldText;}
+ });
+})();
+</script>
+
 </body></html>
