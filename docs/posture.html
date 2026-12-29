@@ -772,16 +772,41 @@ $('analyze').onclick=async()=>{
   const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
  }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
 };
-$('pdfReport').onclick=()=>{
+let pdfLibraryPromise=null;
+function loadPdfLibrary(){
+ if(window.html2pdf)return Promise.resolve(window.html2pdf);
+ if(pdfLibraryPromise)return pdfLibraryPromise;
+ pdfLibraryPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  script.onload=()=>window.html2pdf?resolve(window.html2pdf):reject(new Error('کتابخانه PDF بارگذاری نشد.'));
+  script.onerror=()=>reject(new Error('دریافت ابزار ساخت PDF ناموفق بود؛ اتصال اینترنت را بررسی کنید.'));
+  document.head.appendChild(script);
+ });
+ return pdfLibraryPromise;
+}
+$('pdfReport').onclick=async()=>{
  if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
+ const btn=$('pdfReport');btn.disabled=true;
+ $('status').textContent='در حال ساخت فایل PDF؛ لطفاً صفحه را نبندید...';
  try{
-  if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
-   $('status').textContent='در حال آماده‌سازی گزارش PDF...';
-   window.AndroidPdf.printReport();
-  }else{
-   window.print();
-  }
- }catch(e){$('status').textContent='باز کردن خروجی PDF ناموفق بود: '+e.message}
+  const html2pdf=await loadPdfLibrary();
+  const clone=$('reportSection').cloneNode(true);
+  clone.querySelectorAll('.actions,button').forEach(el=>el.remove());
+  clone.style.cssText='display:block!important;width:780px;max-width:none;margin:0;padding:18px;background:#fff;color:#172b3b;border:0;border-radius:0;box-shadow:none;direction:rtl;font-family:Tahoma,Arial,sans-serif;box-sizing:border-box';
+  await html2pdf().set({
+   margin:[8,7,8,7],
+   filename:'PostureScanner-report.pdf',
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:820,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+   pagebreak:{mode:['css','legacy']}
+  }).from(clone).save();
+  $('status').textContent='ساخت PDF انجام شد. پوشه دانلودها را بررسی کنید.';
+ }catch(e){
+  $('status').textContent='ساخت مستقیم PDF ناموفق بود: '+e.message+'؛ در حال تلاش برای باز کردن چاپ...';
+  try{window.focus();window.print()}catch(printError){$('status').textContent+=' چاپ نیز اجرا نشد: '+printError.message}
+ }finally{btn.disabled=false}
 };
 $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.writeText(lastReport);$('status').textContent='گزارش متنی کپی شد.'}catch{$('status').textContent='امکان کپی خودکار نیست؛ متن گزارش را انتخاب کنید.'}};
 
