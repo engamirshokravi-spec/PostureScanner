@@ -787,6 +787,12 @@ function loadPdfLibrary(){
 }
 $('pdfReport').onclick=async()=>{
  if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
+ // Native Android WebView cannot reliably download html2pdf blobs; use Android's print-to-PDF flow.
+ if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
+  $('status').textContent='گزارش آماده چاپ است. در صفحه بعد گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
+  try{window.AndroidPdf.printReport()}catch(e){$('status').textContent='باز کردن پنجره ذخیره PDF ناموفق بود: '+e.message}
+  return;
+ }
  const btn=$('pdfReport');btn.disabled=true;
  $('status').textContent='در حال ساخت فایل PDF؛ لطفاً صفحه را نبندید...';
  try{
