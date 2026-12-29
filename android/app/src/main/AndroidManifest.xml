@@ -3,7 +3,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:allowBackup="false"
-        android:label="PostureScanner"
+        android:label="تحلیل وضعیت بدن"
+        android:icon="@drawable/ic_posture_launcher"
+        android:roundIcon="@drawable/ic_posture_launcher"
         android:usesCleartextTraffic="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
