@@ -298,6 +298,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
  .coach-writing-lines>div{border-bottom:1px solid #9aa8b4!important}
 }
 
+
+.coach-lines{display:grid;gap:0;margin:8px 0 14px;border:1px solid #d8e1e9;border-radius:9px;padding:8px 12px;background:#fff}
+.coach-lines div{height:30px;border-bottom:1px solid #aebdca}
+@media print{.coach-lines{break-inside:avoid}.coach-lines div{height:27px}}
 </style>
 </head>
 <body>
@@ -429,10 +433,14 @@ const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recom
 const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
  if(poseLandmarker)return poseLandmarker;
- $('status').textContent='در حال بارگذاری مدل تشخیص نقاط بدن (بار اول به اینترنت نیاز دارد)...';
- const vision=await import(CDN);
- const fileset=await vision.FilesetResolver.forVisionTasks(CDN+'/wasm');
- poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1});
+ $('status').textContent='در حال بارگذاری مدل تشخیص نقاط بدن...';
+ const offline=location.protocol==='file:';
+ const moduleUrl=offline?'./mediapipe/vision_bundle.mjs':CDN+'/vision_bundle.mjs';
+ const wasmUrl=offline?'./mediapipe/wasm':CDN+'/wasm';
+ const modelUrl=offline?'./models/pose_landmarker_lite.task':'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+ const vision=await import(moduleUrl);
+ const fileset=await vision.FilesetResolver.forVisionTasks(wasmUrl);
+ poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:modelUrl,delegate:'CPU'},runningMode:'IMAGE',numPoses:1});
  return poseLandmarker;
 }
 function clearImage(){
@@ -757,20 +765,12 @@ $('analyze').onclick=async()=>{
   if(!allMetrics.length)throw new Error('در هیچ‌یک از دو عکس نقاط کافی شناسایی نشد.');
   if(!findings.length)findings.push('موارد قابل بررسی: اطلاعات کافی از تصویر به دست نیامد');findingsEl.innerHTML=findings.map(x=>'<div class="finding">'+x+'</div>').join('');
   const recommendations=[];
-  if(bmi<18.5)recommendations.push('BMI پایین‌تر از محدوده مرجع است؛ علت را بررسی کنید و برای افزایش وزن تدریجی با متخصص تغذیه یا پزشک مشورت کنید.');
-  else if(bmi>=25)recommendations.push('BMI بالاتر از محدوده مرجع است؛ اگر کاهش وزن لازم باشد، کاهش تدریجی و پایدار همراه با تغذیه متعادل و فعالیت منظم را هدف بگیرید.');
-  else recommendations.push('BMI در محدوده مرجع بزرگسالان است؛ حفظ عادت‌های غذایی متعادل و فعالیت منظم مناسب‌تر از رژیم سخت است.');
-  recommendations.push('BMR انرژی پایه در استراحت است؛ TDEE برآورد مصرف روزانه با ضریب فعالیت انتخابی است و مقدار دقیق آزمایشگاهی نیست.');
-  recommendations.push('در صورت نداشتن منع پزشکی، به‌تدریج به حدود ۱۵۰ دقیقه فعالیت هوازی متوسط در هفته و تمرین قدرتی دست‌کم ۲ روز در هفته برسید.');
-  if(findings.some(x=>x.includes('اختلاف ارتفاع دیده می‌شود')||x.includes('انحراف ظاهری')||x.includes('جلوآمدگی یا عقب‌رفتگی احتمالی')||x.includes('عدم تقارن احتمالی'))) recommendations.push('به‌دلیل عدم تقارن یا انحراف احتمالی، عکس استاندارد را تکرار کنید؛ اگر همراه درد یا محدودیت حرکت است، ارزیابی حضوری پزشک یا فیزیوتراپیست لازم است.');
-  if(findings.some(x=>x.includes('محور پاها:')||x.includes('راستای پا قابل محاسبه نیست'))) recommendations.push('محور پاها در این برنامه از نقاط تخمینی ران، زانو و مچ محاسبه می‌شود و غربالگری پزشکی نیست؛ برای تشخیص قطعی انحراف استخوانی، معاینه و در صورت نیاز تصویربرداری ایستاده تمام‌قد لازم است.');
-  recommendations.push('برای پاسچر بهتر، هر ۳۰ تا ۶۰ دقیقه وقفه حرکتی کوتاه داشته باشید و تمرین‌های ملایم تقویت تنه و پشت را بدون ایجاد درد انجام دهید.');
-  recommendationsEl.innerHTML=recommendations.map(x=>'<div class="finding neutral">'+x+'</div>').join('');
-  combined+='\n\nپیشنهادهای قابل اجرا:\n'+recommendations.map(x=>'• '+x).join('\n');combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
+  recommendationsEl.innerHTML='<div class="coach-lines" aria-label="کادر خالی برای یادداشت مربی"><div></div><div></div><div></div><div></div><div></div></div>';
+  combined+='\n\nحرکات اصلاحی پیشنهادی (تکمیل توسط مربی):\n________________________________________\n________________________________________\n________________________________________\n________________________________________\n________________________________________';combined+='\n\nنتیجه بررسی:\n'+findings.map(x=>'• '+x).join('\n')+'\n\nمحدودیت: این عکس‌ها برای تشخیص انحنای مهره‌ها، اسکولیوز، چرخش لگن، قوس کف پا یا اختلال ساختاری کافی نیستند. نتیجه فقط غربالگری ظاهری و غیرتشخیصی است.';
   metricsEl.innerHTML='';
   lastReport=combined;reportEl.textContent=combined;
   const scaledViews=['back','side'].filter(v=>images[v]&&calibrations[v]);$('status').textContent='تحلیل انجام شد. مقیاس خودکار: '+(scaledViews.length?scaledViews.map(v=>v==='back'?'روبه‌رو/پشت':'پهلو').join(' و '):'برای این عکس‌ها قابل محاسبه نبود؛ اندازه‌ها نسبی‌اند')+'.';
- }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. اتصال اینترنت برای بارگذاری مدل لازم است.'}
+ }catch(e){$('status').textContent='خطا در تحلیل: '+e.message+'. در بارگذاری مدل محلی خطا رخ داد؛ فایل‌های نصب را بررسی کنید.'}
 };
 let pdfLibraryPromise=null;
 function loadPdfLibrary(){
@@ -818,15 +818,7 @@ $('copy').onclick=async()=>{if(!lastReport)return;try{await navigator.clipboard.
   button.disabled=true;
   if(status)status.textContent='در حال آماده‌سازی PDF...';
   try{
-   if(!window.html2pdf){
-    await new Promise((resolve,reject)=>{
-     const script=document.createElement('script');
-     script.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-     script.onload=resolve;script.onerror=()=>reject(new Error('کتابخانه PDF بارگذاری نشد؛ اتصال اینترنت را بررسی کنید.'));
-     document.head.appendChild(script);
-    });
-   }
-   if(!window.html2pdf)throw new Error('ابزار ساخت PDF در دسترس نیست.');
+   if(!window.html2pdf)throw new Error('در مرورگر، ابزار PDF بارگذاری نشده است. برای نسخه APK از چاپ بومی اندروید استفاده کنید.');
    const section=document.getElementById('reportSection');
    if(!section)throw new Error('بخش گزارش پیدا نشد.');
    const clone=section.cloneNode(true);
