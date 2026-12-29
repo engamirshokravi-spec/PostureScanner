@@ -426,13 +426,15 @@ let images={back:null,side:null},objectUrls={back:null,side:null},poseLandmarker
 let imageLoadPromises={back:null,side:null};
 let calibrations={back:null,side:null};
 const metricsEl=$('metrics'),reportEl=$('report'),findingsEl=$('findings'),recommendationsEl=$('recommendations');
-const CDN='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const isOfflineAndroid=!!(window.AndroidPdf&&typeof window.AndroidPdf.printReport==='function');
+const CDN=isOfflineAndroid?'/assets/www/assets/mediapipe':'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 async function loadPose(){
  if(poseLandmarker)return poseLandmarker;
- $('status').textContent='در حال بارگذاری مدل تشخیص نقاط بدن (بار اول به اینترنت نیاز دارد)...';
- const vision=await import(CDN);
+ $('status').textContent=isOfflineAndroid?'در حال بارگذاری مدل داخلی تشخیص نقاط بدن...':'در حال بارگذاری مدل تشخیص نقاط بدن (بار اول به اینترنت نیاز دارد)...';
+ const vision=await import(isOfflineAndroid?CDN+'/vision_bundle.mjs':CDN);
  const fileset=await vision.FilesetResolver.forVisionTasks(CDN+'/wasm');
- poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:'CPU'},runningMode:'IMAGE',numPoses:1});
+ const modelPath=isOfflineAndroid?'/assets/www/assets/models/pose_landmarker_lite.task':'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+ poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:modelPath,delegate:'CPU'},runningMode:'IMAGE',numPoses:1});
  return poseLandmarker;
 }
 function clearImage(){
