@@ -11,28 +11,40 @@ import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.webkit.WebViewAssetLoader
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
     private var fileCallback: ValueCallback<Array<android.net.Uri>>? = null
     private var pendingPermissionRequest: PermissionRequest? = null
     private val fileRequestCode = 4102
     private val cameraRequestCode = 4103
-    private val appUrl = "https://engamirshokravi-spec.github.io/PostureScanner/posture.html"
+    private val appUrl = "https://appassets.androidplatform.net/assets/www/posture.html"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
         webView = WebView(this)
         setContentView(webView)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
         webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = true
         webView.settings.mediaPlaybackRequiresUserGesture = true
         webView.addJavascriptInterface(AndroidPdfBridge(), "AndroidPdf")
-        webView.webViewClient = WebViewClient()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): android.webkit.WebResourceResponse? {
+                val url = request?.url ?: return null
+                return assetLoader.shouldInterceptRequest(url) ?: super.shouldInterceptRequest(view, request)
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView?,
