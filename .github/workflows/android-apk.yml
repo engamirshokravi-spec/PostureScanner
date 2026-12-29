@@ -25,6 +25,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Bundle offline AI runtime and model
+        run: |
+          mkdir -p android/app/src/main/assets/mediapipe android/app/src/main/assets/models
+          npm pack @mediapipe/tasks-vision@0.10.14 --pack-destination /tmp
+          tar -xzf /tmp/mediapipe-tasks-vision-0.10.14.tgz -C android/app/src/main/assets/mediapipe --strip-components=1
+          curl -L --fail --retry 3 "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" -o android/app/src/main/assets/models/pose_landmarker_lite.task
+      - name: Copy offline app page
+        run: cp docs/posture.html android/app/src/main/assets/posture.html
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
         working-directory: android
