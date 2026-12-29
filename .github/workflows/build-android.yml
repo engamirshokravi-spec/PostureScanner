@@ -2,13 +2,6 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'capacitor.config.json'
-      - 'package.json'
-      - 'www/**'
-      - 'docs/posture.html'
-      - '.github/workflows/build-android.yml'
 
 jobs:
   build:
