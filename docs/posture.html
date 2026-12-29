@@ -789,8 +789,15 @@ $('pdfReport').onclick=async()=>{
  if(!lastReport){$('status').textContent='ابتدا تحلیل را انجام دهید تا گزارش ساخته شود.';return}
  // Native Android WebView cannot reliably download html2pdf blobs; use Android's print-to-PDF flow.
  if(window.AndroidPdf && typeof window.AndroidPdf.printReport==='function'){
-  $('status').textContent='گزارش آماده چاپ است. در صفحه بعد گزینه «ذخیره به‌صورت PDF» را انتخاب کنید.';
-  try{window.AndroidPdf.printReport()}catch(e){$('status').textContent='باز کردن پنجره ذخیره PDF ناموفق بود: '+e.message}
+  $('status').textContent='گزارش آماده است. در پنجره چاپ، «ذخیره به‌صورت PDF» را انتخاب کنید.';
+  let printStyle=document.getElementById('android-report-print-style');
+  if(!printStyle){
+   printStyle=document.createElement('style');printStyle.id='android-report-print-style';
+   printStyle.textContent='@media print{body>*:not(#reportSection){display:none!important}#reportSection{display:block!important;position:absolute!important;left:0!important;top:0!important;width:100%!important;margin:0!important;padding:12px!important;background:#fff!important;box-shadow:none!important}}';
+   document.head.appendChild(printStyle);
+   window.addEventListener('afterprint',()=>printStyle.remove(),{once:true});
+  }
+  try{window.AndroidPdf.printReport()}catch(e){printStyle.remove();$('status').textContent='باز کردن پنجره ذخیره PDF ناموفق بود: '+e.message}
   return;
  }
  const btn=$('pdfReport');btn.disabled=true;
