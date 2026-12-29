@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'android/**'
+      - 'docs/posture.html'
+      - 'docs/posture-reference.png'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
@@ -38,6 +40,18 @@ jobs:
           curl --fail --location --retry 3 --output android/app/src/main/assets/www/assets/models/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
           test -s android/app/src/main/assets/www/assets/mediapipe/vision_bundle.mjs
           test -s android/app/src/main/assets/www/assets/models/pose_landmarker_lite.task
+      - name: Validate embedded JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('docs/posture.html').read_text(encoding='utf-8')
+          blocks = re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script>', html, re.I)
+          if not blocks:
+              raise SystemExit('No inline script block found')
+          Path('/tmp/posture-inline.js').write_text('\\n'.join(blocks), encoding='utf-8')
+          PY
+          node --check /tmp/posture-inline.js
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
         working-directory: android
