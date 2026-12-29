@@ -37,6 +37,8 @@ jobs:
           curl -L --fail --retry 3 "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task" -o android/app/src/main/assets/models/pose_landmarker_lite.task
       - name: Copy offline app page
         run: cp docs/posture.html android/app/src/main/assets/posture.html
+      - name: Copy reference image
+        run: cp docs/posture-reference.png android/app/src/main/assets/posture-reference.png
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
         working-directory: android
