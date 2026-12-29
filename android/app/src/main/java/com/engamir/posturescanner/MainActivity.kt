@@ -13,6 +13,8 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
+import androidx.webkit.WebViewAssetLoader
 import android.widget.Toast
 
 class MainActivity : Activity() {
@@ -21,7 +23,8 @@ class MainActivity : Activity() {
     private var pendingPermissionRequest: PermissionRequest? = null
     private val fileRequestCode = 4102
     private val cameraRequestCode = 4103
-    private val appUrl = "file:///android_asset/posture.html"
+    private val appUrl = "https://appassets.androidplatform.net/assets/posture.html"
+    private lateinit var assetLoader: WebViewAssetLoader
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,11 +32,18 @@ class MainActivity : Activity() {
         setContentView(webView)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.settings.allowFileAccess = true
+        webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = true
         webView.settings.mediaPlaybackRequiresUserGesture = true
         webView.addJavascriptInterface(AndroidPdfBridge(), "AndroidPdf")
-        webView.webViewClient = WebViewClient()
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): android.webkit.WebResourceResponse? {
+                return request?.url?.let { assetLoader.shouldInterceptRequest(it) }
+            }
+        }
         webView.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(
                 view: WebView?,
